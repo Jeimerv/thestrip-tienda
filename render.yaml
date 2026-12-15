@@ -1,0 +1,75 @@
+# Blueprint de Render: crea la base de datos PostgreSQL y la API.
+# Uso: en Render → New → Blueprint → elige este repositorio.
+# Las variables con `sync: false` las completas tú en el panel de Render (son secretos).
+
+databases:
+  - name: thestrip-db
+    databaseName: thestrip
+    user: thestrip
+    # "free" sirve para probar (Render la elimina a los 30 días). Para producción usa un plan de pago
+    # o una base externa en Neon y borra este bloque `databases` + la variable fromDatabase de abajo.
+    plan: free
+
+services:
+  - type: web
+    name: thestrip-api
+    runtime: node
+    rootDir: apps/api
+    # "free" duerme tras 15 min sin tráfico (la primera petición tarda ~1 min). En producción usa "starter".
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thestrip-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "2"
+      # URL de tu tienda en Vercel, ej. https://thestrip.vercel.app (puedes poner varias separadas por coma)
+      - key: WEB_URL
+        sync: false
+      # URL pública de esta API en Render, ej. https://thestrip-api.onrender.com
+      - key: API_URL
+        sync: false
+      # Administrador inicial: se crea solo en el primer arranque. Usa una clave larga y propia.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Wompi
+      - key: WOMPI_ENV
+        value: sandbox
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      # Addi
+      - key: ADDI_ENV
+        value: staging
+      - key: ADDI_CLIENT_ID
+        sync: false
+      - key: ADDI_CLIENT_SECRET
+        sync: false
+      - key: ADDI_CALLBACK_TOKEN
+        generateValue: true
+      # Correos (Resend)
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # Imágenes (Cloudinary)
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

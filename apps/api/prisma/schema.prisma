@@ -1,0 +1,420 @@
+// Base de datos: PostgreSQL (Render Postgres o Neon). Montos en pesos colombianos (COP), enteros.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Roles y usuarios ─────────────
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  // Lista de permisos (ver src/permissions.ts). "*" = todo.
+  permissions String[]
+  isSystem    Boolean  @default(false)
+  users       User[]
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  phone        String?
+  passwordHash String
+  active       Boolean   @default(true)
+  // null = cliente normal (sin acceso al panel)
+  roleId       String?
+  role         Role?     @relation(fields: [roleId], references: [id])
+  addresses    Address[]
+  orders       Order[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String  @default("Casa")
+  recipient  String
+  phone      String
+  department String
+  city       String
+  line1      String
+  line2      String?
+  notes      String?
+  isDefault  Boolean @default(false)
+}
+
+// ───────────── Catálogo ─────────────
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  image       String?
+  position    Int        @default(0)
+  active      Boolean    @default(true)
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  description  String         @default("")
+  brand        String?
+  categoryId   String?
+  category     Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  price        Int
+  // Precio "antes" para mostrar oferta (price < comparePrice)
+  comparePrice Int?
+  tags         String[]
+  // Atributos libres para filtros configurables: { "Material": "Algodón", "Fit": "Oversize" }
+  attributes   Json?
+  active       Boolean        @default(true)
+  featured     Boolean        @default(false)
+  images       ProductImage[]
+  variants     Variant[]
+  collections  Collection[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([active, featured])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  position  Int     @default(0)
+}
+
+model Variant {
+  id         String              @id @default(cuid())
+  productId  String
+  product    Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String              @unique
+  size       String?
+  color      String?
+  colorHex   String?
+  // Si es null usa el precio del producto
+  price      Int?
+  stock      Int                 @default(0)
+  lowStockAt Int                 @default(3)
+  active     Boolean             @default(true)
+  movements  InventoryMovement[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+enum MovementReason {
+  INITIAL
+  RESTOCK
+  ADJUSTMENT
+  SALE
+  CANCELLATION
+  RETURN
+  DAMAGED
+}
+
+model InventoryMovement {
+  id         String         @id @default(cuid())
+  variantId  String
+  variant    Variant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta      Int
+  stockAfter Int
+  reason     MovementReason
+  note       String?
+  userId     String?
+  orderId    String?
+  createdAt  DateTime       @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+// ───────────── Descuentos ─────────────
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_SHIPPING
+}
+
+model Coupon {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  description String?
+  type        CouponType
+  // PERCENT: 1-100, FIXED: pesos, FREE_SHIPPING: ignorado
+  value       Int        @default(0)
+  minSubtotal Int        @default(0)
+  maxUses     Int?
+  usedCount   Int        @default(0)
+  // Si se define, solo ese correo puede usarlo (ej. cupón de bienvenida del boletín)
+  email       String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+}
+
+// ───────────── Domicilios ─────────────
+
+model ShippingZone {
+  id         String  @id @default(cuid())
+  name       String
+  department String
+  // null = aplica a todo el departamento
+  city       String?
+  price      Int
+  // Envío gratis si el subtotal supera este valor
+  freeOver   Int?
+  etaDays    String  @default("2-4 días hábiles")
+  active     Boolean @default(true)
+
+  @@index([department, city])
+}
+
+// ───────────── Pedidos y pagos ─────────────
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  WOMPI
+  ADDI
+  COD
+  TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+}
+
+enum ShipMethod {
+  DELIVERY
+  PICKUP
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  number         Int           @unique @default(autoincrement())
+  // Identificador público para ver el pedido sin iniciar sesión
+  publicId       String        @unique @default(cuid())
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email          String
+  name           String
+  phone          String
+  docType        String?
+  docNumber      String?
+  shipMethod     ShipMethod    @default(DELIVERY)
+  shipDepartment String?
+  shipCity       String?
+  shipAddress    String?
+  shipNotes      String?
+  subtotal       Int
+  discount       Int           @default(0)
+  shipping       Int           @default(0)
+  total          Int
+  couponCode     String?
+  status         OrderStatus   @default(PENDING)
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  paymentRef     String?       @unique
+  trackingNumber String?
+  carrier        String?
+  adminNotes     String?
+  stockReleased  Boolean       @default(false)
+  items          OrderItem[]
+  payments       Payment[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productId String?
+  name      String
+  sku       String
+  size      String?
+  color     String?
+  image     String?
+  unitPrice Int
+  qty       Int
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    PaymentMethod
+  providerRef String?
+  status      PaymentStatus
+  amount      Int
+  raw         Json?
+  createdAt   DateTime      @default(now())
+
+  @@index([orderId])
+}
+
+// ───────────── Contenido y configuración ─────────────
+
+model Banner {
+  id        String  @id @default(cuid())
+  title     String
+  subtitle  String?
+  image     String?
+  ctaLabel  String?
+  ctaUrl    String?
+  // Dónde se muestra: HERO | STRIP (cinta superior) | PROMO
+  placement String  @default("HERO")
+  position  Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+// ───────────── Colecciones, promociones, filtros y campañas ─────────────
+
+// Agrupación curada de productos ("Drop Verano", "Básicos", "Outlet")
+model Collection {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  featured    Boolean   @default(false)
+  active      Boolean   @default(true)
+  position    Int       @default(0)
+  // Regla automática opcional: incluye también productos con esta etiqueta
+  ruleTag     String?
+  products    Product[]
+  campaigns   Campaign[]
+}
+
+enum PromotionScope {
+  ALL
+  CATEGORY
+  COLLECTION
+}
+
+// Descuento automático por porcentaje (sin código) sobre toda la tienda, una categoría o una colección
+model Promotion {
+  id         String         @id @default(cuid())
+  name       String
+  scope      PromotionScope @default(ALL)
+  // id de la categoría o colección según scope
+  targetId   String?
+  percentOff Int
+  startsAt   DateTime?
+  endsAt     DateTime?
+  active     Boolean        @default(true)
+}
+
+// Filtros que se muestran en el catálogo, basados en Product.attributes
+model FilterGroup {
+  id       String   @id @default(cuid())
+  name     String
+  // clave del atributo en Product.attributes
+  key      String   @unique
+  options  String[]
+  position Int      @default(0)
+  active   Boolean  @default(true)
+}
+
+enum CampaignKind {
+  WEB
+  EMAIL
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENT
+}
+
+// Campaña: página de aterrizaje (WEB) y/o envío masivo por correo a suscriptores (EMAIL)
+model Campaign {
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  kind         CampaignKind   @default(WEB)
+  status       CampaignStatus @default(DRAFT)
+  title        String
+  subject      String?
+  body         String         @default("")
+  image        String?
+  ctaLabel     String?
+  ctaUrl       String?
+  couponCode   String?
+  collectionId String?
+  collection   Collection?    @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  active       Boolean        @default(true)
+  sentAt       DateTime?
+  sentCount    Int            @default(0)
+  createdAt    DateTime       @default(now())
+}
+
+model Subscriber {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  source       String   @default("web")
+  couponCode   String?
+  subscribed   Boolean  @default(true)
+  unsubToken   String   @unique @default(cuid())
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userName  String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
