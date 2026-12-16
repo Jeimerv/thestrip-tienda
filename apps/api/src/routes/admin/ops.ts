@@ -213,6 +213,7 @@ const settingSchemas: Record<SettingKey, z.ZodTypeAny> = {
     codMax: z.coerce.number().int().min(0),
     transferInstructions: z.string(),
   }),
+  home: z.object({ design: z.enum(['classic', 'rack']) }),
   wheel: z.object({
     enabled: z.boolean(),
     minPurchase: z.coerce.number().int().min(0),

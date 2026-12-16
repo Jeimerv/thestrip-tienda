@@ -25,13 +25,14 @@ const sizeSort = (a: string, b: string) => {
 catalogRouter.get(
   '/settings',
   asyncHandler(async (_req, res) => {
-    const [store, payments, newsletter, wheel, returns, bot] = await Promise.all([
+    const [store, payments, newsletter, wheel, returns, bot, home] = await Promise.all([
       getSetting('store'),
       getSetting('payments'),
       getSetting('newsletter'),
       getSetting('wheel'),
       getSetting('returns'),
       getSetting('whatsappBot'),
+      getSetting('home'),
     ]);
     res.json({
       store,
@@ -48,6 +49,7 @@ catalogRouter.get(
       wheel: { enabled: wheel.enabled, minPurchase: wheel.minPurchase },
       returns: { enabled: returns.enabled, windowDays: returns.windowDays },
       whatsapp: { notify: bot.notify },
+      home: { design: home.design },
       newsletter: {
         enabled: newsletter.enabled,
         title: newsletter.title,

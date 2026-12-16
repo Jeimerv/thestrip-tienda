@@ -110,6 +110,7 @@ export interface PublicSettings {
   };
   wheel?: { enabled: boolean; minPurchase: number };
   whatsapp?: { notify: boolean };
+  home?: { design: 'classic' | 'rack' };
   returns?: { enabled: boolean; windowDays: number };
   newsletter: { enabled: boolean; title: string; subtitle: string; couponType: string; couponValue: number };
 }

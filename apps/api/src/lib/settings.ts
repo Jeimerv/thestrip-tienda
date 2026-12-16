@@ -26,6 +26,7 @@ export const SETTING_DEFAULTS = {
     codMax: 800000,
     transferInstructions: 'Transfiere a Bancolombia Ahorros 000-000000-00 a nombre de THE STRIP y envía el comprobante por WhatsApp.',
   },
+  home: { design: 'classic' as 'classic' | 'rack' },
   wheel: {
     enabled: false,
     minPurchase: 140000,

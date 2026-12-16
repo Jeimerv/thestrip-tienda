@@ -6,10 +6,14 @@ import { Spinner } from '@/components/ui';
 import { api, fetcher } from '@/lib/api';
 
 type S = Record<string, any>;
-const TABS = [['store', 'Tienda'], ['payments', 'Pagos'], ['newsletter', 'Boletín y bienvenida']] as const;
+const TABS = [['store', 'Tienda'], ['home', 'Portada'], ['payments', 'Pagos'], ['newsletter', 'Boletín y bienvenida']] as const;
+const DESIGNS = [
+  { value: 'classic', name: 'Arma tu estrén', preview: '/inicio-1', text: 'Portada oscura y animada: piezas flotando, la pinta que se arma al bajar y un carrusel de categorías.' },
+  { value: 'rack', name: 'El Perchero', preview: '/inicio-2', text: 'Portada clara, tipo almacén: la ropa colgada que se desliza, la pared de categorías y la repisa de tenis.' },
+] as const;
 
 export default function SettingsPage() {
-  const { data, mutate } = useSWR<{ store: S; payments: S; newsletter: S }>('/admin/settings', fetcher, { revalidateOnFocus: false });
+  const { data, mutate } = useSWR<{ store: S; home: S; payments: S; newsletter: S }>('/admin/settings', fetcher, { revalidateOnFocus: false });
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('store');
   const [form, setForm] = useState<S>({});
   const [busy, setBusy] = useState(false);
@@ -33,11 +37,25 @@ export default function SettingsPage() {
     }
   }
 
+  // La portada se guarda con un solo clic
+  async function choose(design: string) {
+    setBusy(true);
+    try {
+      await api('/admin/settings/home', { method: 'PUT', body: { design } });
+      toast('Portada cambiada. Se ve en la tienda en un minuto');
+      mutate();
+    } catch (e) {
+      toastError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!data) return <div className="grid place-items-center py-32"><Spinner className="h-8 w-8" /></div>;
 
   return (
     <>
-      <PageHeader title="Configuración" subtitle="Datos de la tienda, medios de pago y el cupón de bienvenida del boletín." actions={<button onClick={save} disabled={busy} className="btn-ink btn-sm">{busy ? 'Guardando…' : 'Guardar cambios'}</button>} />
+      <PageHeader title="Configuración" subtitle="Datos de la tienda, medios de pago y el cupón de bienvenida del boletín." actions={tab !== 'home' && <button onClick={save} disabled={busy} className="btn-ink btn-sm">{busy ? 'Guardando…' : 'Guardar cambios'}</button>} />
       <div className="mb-6 flex gap-2">
         {TABS.map(([k, l]) => <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k} className={`rounded-full border px-5 py-2 text-sm font-bold ${tab === k ? 'border-ink bg-ink text-paper' : 'border-ink/20 bg-white hover:border-ink'}`}>{l}</button>)}
       </div>
@@ -57,6 +75,27 @@ export default function SettingsPage() {
             <TextField label="Dirección de retiro" value={form.pickupAddress} onChange={(v) => set('pickupAddress', v)} />
           </div>
         </Card>
+      )}
+
+      {tab === 'home' && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {DESIGNS.map((d) => {
+            const active = (data.home?.design ?? 'classic') === d.value;
+            return (
+              <Card key={d.value}>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-display text-3xl uppercase leading-[1.1]">{d.name}</h2>
+                  {active && <span className="label-mono shrink-0 rounded-full bg-ink px-3 py-1 text-white">En la tienda</span>}
+                </div>
+                <p className="mt-2 text-sm text-mute">{d.text}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <button onClick={() => choose(d.value)} disabled={busy || active} className="btn-ink btn-sm">{active ? 'Portada actual' : 'Usar esta portada'}</button>
+                  <a href={d.preview} target="_blank" rel="noreferrer" className="btn-ghost btn-sm">Ver vista previa</a>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
       )}
 
       {tab === 'payments' && (
