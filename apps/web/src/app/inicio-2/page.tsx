@@ -168,7 +168,7 @@ export default async function HomeTwo() {
       </section>
 
       {/* Para comparar las dos propuestas */}
-      <nav aria-label="Comparar diseños" className="fixed bottom-4 left-4 z-40 flex sm:bottom-auto sm:top-28 overflow-hidden rounded-full border-2 border-white bg-ink text-xs font-bold text-white shadow-xl">
+      <nav aria-label="Comparar diseños" className="fixed bottom-4 left-4 z-40 flex sm:absolute sm:bottom-auto sm:top-28 overflow-hidden rounded-full border-2 border-white bg-ink text-xs font-bold text-white shadow-xl">
         <Link href="/" className="px-4 py-2.5 hover:bg-white/15">Diseño 1</Link>
         <span aria-current="page" className="bg-white px-4 py-2.5 text-ink">Diseño 2</span>
       </nav>
