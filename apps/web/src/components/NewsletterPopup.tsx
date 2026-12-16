@@ -29,7 +29,7 @@ export function NewsletterPopup() {
     } catch {
       /* sin storage: se muestra igual una vez */
     }
-    const t = setTimeout(() => setOpen(true), 9000);
+    const t = setTimeout(() => setOpen(true), 45000);
     return () => clearTimeout(t);
   }, [blocked, settings?.newsletter.enabled]);
 

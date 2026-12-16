@@ -1,9 +1,14 @@
 import Link from 'next/link';
 import { ArrowUpRight, CreditCard, Package, RefreshCcw, ShieldCheck } from 'lucide-react';
-import { Hero } from '@/components/Hero';
+import { CategoryRail } from '@/components/home/CategoryRail';
+import { HeroStage } from '@/components/home/HeroStage';
+import { Manifesto } from '@/components/home/Manifesto';
+import { OutfitStory } from '@/components/home/OutfitStory';
+import { loadOutfit } from '@/components/home/outfit-data';
 import { NewsletterForm } from '@/components/NewsletterForm';
 import { ProductCard } from '@/components/ProductCard';
-import { Marquee, Reveal } from '@/components/ui';
+import { Badge } from '@/components/Brand';
+import { Reveal } from '@/components/ui';
 import { serverApi } from '@/lib/server';
 import type { Banner, Campaign, Category, Collection, ProductList, PublicSettings } from '@/lib/types';
 
@@ -19,46 +24,27 @@ export default async function HomePage() {
     serverApi<Campaign[]>('/campaigns'),
     serverApi<PublicSettings>('/settings'),
   ]);
+  const outfit = await loadOutfit((path) => serverApi<ProductList>(path));
 
   const hero = banners?.find((b) => b.placement === 'HERO');
   const promo = campaigns?.[0];
 
   return (
     <>
-      <Hero banner={hero} />
+      <HeroStage banner={hero} />
 
-      <div className="border-y-2 border-ink bg-lime py-4 font-display text-3xl uppercase text-ink sm:text-5xl">
-        <Marquee items={['Nuevo drop', 'Envíos a todo el país', 'Paga en cuotas', 'Cambios fáciles', 'Hecho con actitud']} separator="●" speed="fast" />
-      </div>
+      {/* Cinta tipo poste de barbería, como el de la tienda */}
+      <div className="barber h-5 border-y-2 border-ink" aria-hidden />
 
-      {/* Categorías */}
-      {!!categories?.length && (
-        <section className="mx-auto max-w-[1500px] px-4 py-20 sm:px-8">
-          <Reveal>
-            <p className="label-mono text-mute">01 — Explora</p>
-            <h2 className="mt-2 font-display text-6xl uppercase leading-none sm:text-8xl">Categorías</h2>
-          </Reveal>
-          <ul className="mt-10 divide-y divide-ink/15 border-y border-ink/15">
-            {categories.map((c, i) => (
-              <li key={c.id}>
-                <Link href={`/categoria/${c.slug}`} className="group flex items-center justify-between gap-4 py-5 transition-all hover:bg-ink hover:px-6 hover:text-paper">
-                  <span className="label-mono w-10 text-mute group-hover:text-lime">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="flex-1 font-display text-5xl uppercase leading-none sm:text-7xl">{c.name}</span>
-                  <span className="label-mono hidden text-mute sm:block group-hover:text-paper/70">{c.productCount} productos</span>
-                  <ArrowUpRight className="shrink-0 transition group-hover:rotate-45 group-hover:text-lime" size={32} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <OutfitStory initial={outfit} />
+      <CategoryRail categories={categories ?? []} />
 
       {/* Nuevo drop */}
       {!!newest?.items.length && (
         <section className="mx-auto max-w-[1500px] px-4 pb-20 sm:px-8">
           <Reveal className="mb-10 flex items-end justify-between gap-6">
             <div>
-              <p className="label-mono text-mute">02 — Recién llegado</p>
+              <p className="label-mono text-mute">Recién llegado</p>
               <h2 className="mt-2 font-display text-6xl uppercase leading-none sm:text-8xl">Nuevo drop</h2>
             </div>
             <Link href="/tienda?sort=new" className="btn-ghost hidden sm:inline-flex">
@@ -72,6 +58,8 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <Manifesto />
 
       {/* Campaña / promo */}
       {promo && (
@@ -149,6 +137,23 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* La tienda */}
+      <section className="mx-auto max-w-[1500px] px-4 pb-20 sm:px-8">
+        <Reveal className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-ink p-8 text-white sm:p-14 lg:grid-cols-[1fr_auto]">
+          <div>
+            <p className="label-mono text-white/60">Medellín, Colombia</p>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-[0.92] sm:text-7xl">Síguenos en Instagram</h2>
+            <p className="mt-4 max-w-md text-sm text-white/70">Los lanzamientos de cada semana, los envíos y las sorpresas de la tienda se publican primero allá.</p>
+            <a href={settings?.store.instagram ?? 'https://www.instagram.com/thestripcol/'} target="_blank" rel="noreferrer" className="btn-lime mt-8">
+              @thestripcol <ArrowUpRight size={18} />
+            </a>
+          </div>
+          <div className="mx-auto w-52 animate-floaty sm:w-72">
+            <Badge className="h-auto w-full rounded-full" />
+          </div>
+        </Reveal>
+      </section>
 
       {/* Beneficios */}
       <section className="mx-auto max-w-[1500px] px-4 pb-20 sm:px-8">
