@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import { fetcher } from '@/lib/api';
+import { Minus, Plus, ShoppingBag, X, Disc3 } from 'lucide-react';
+import { fetcher, useSettings } from '@/lib/api';
 import { cartCount, useCart } from '@/lib/cart';
 import { money } from '@/lib/format';
 import { useQuote } from '@/lib/useQuote';
@@ -13,6 +13,7 @@ import { ProductArt } from './ProductArt';
 export function CartDrawer() {
   const { items, open, setOpen, setQty, remove, couponCode } = useCart();
   const { quote } = useQuote({ items, couponCode, method: 'PICKUP' });
+  const wheel = useSettings()?.wheel;
   const { data: zones } = useSWR<{ freeOver: number | null }[]>('/shipping-zones', fetcher, { revalidateOnFocus: false });
 
   useEffect(() => {
@@ -74,6 +75,13 @@ export function CartDrawer() {
                       <motion.div className="h-full bg-ink" animate={{ width: `${progress}%` }} />
                     </div>
                   </div>
+                )}
+
+                {wheel?.enabled && (
+                  <p className="flex items-center gap-2 border-b border-ink/10 bg-ink px-6 py-2.5 text-xs font-semibold text-white">
+                    <Disc3 size={15} className="shrink-0" />
+                    {net >= wheel.minPurchase ? '¡Tienes giro en la ruleta al pagar este pedido!' : `Te faltan ${money(wheel.minPurchase - net)} para girar la ruleta de premios`}
+                  </p>
                 )}
 
                 {quote && quote.issues.length > 0 && (

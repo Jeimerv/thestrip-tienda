@@ -1,5 +1,6 @@
 'use client';
 import { CrudPage } from '@/components/admin/CrudPage';
+import { HowTo } from '@/components/admin/HowTo';
 import { Badge } from '@/components/admin/kit';
 
 const PLACEMENT = { HERO: 'Portada (hero)', STRIP: 'Cinta superior', PROMO: 'Promocional' };
@@ -7,6 +8,16 @@ const PLACEMENT = { HERO: 'Portada (hero)', STRIP: 'Cinta superior', PROMO: 'Pro
 export default function BannersPage() {
   return (
     <CrudPage<any>
+      intro={
+        <HowTo
+          steps={[
+            ['Portada (hero)', 'El primer banner activo cambia el título grande de la portada, el texto y el botón.'],
+            ['Cinta superior', 'Cada banner “Cinta” es un mensaje que pasa por la franja negra de arriba en toda la tienda.'],
+            ['Promocional', 'Sale como bloque grande en la portada, con imagen opcional y botón.'],
+            ['Orden y visibilidad', '“Orden” decide cuál va primero; apaga “Visible” para guardarlo sin mostrarlo.'],
+          ]}
+        />
+      }
       title="Banners"
       subtitle="Textos de la portada y de la cinta animada superior. Usa “Cinta superior” para mensajes cortos (envío gratis, cuotas…)."
       endpoint="/admin/banners"

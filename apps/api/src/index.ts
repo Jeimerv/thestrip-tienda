@@ -15,7 +15,9 @@ import { adminCatalogRouter } from './routes/admin/catalog';
 import { adminMarketingRouter } from './routes/admin/marketing';
 import { adminOpsRouter } from './routes/admin/ops';
 import { adminSalesRouter } from './routes/admin/sales';
+import { adminExtrasRouter } from './routes/admin/extras';
 import { authRouter } from './routes/auth';
+import { extrasRouter } from './routes/extras';
 import { catalogRouter } from './routes/catalog';
 import { paymentsRouter } from './routes/payments';
 import { shopRouter } from './routes/shop';
@@ -53,6 +55,7 @@ app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/auth', authRouter);
 app.use('/api', catalogRouter);
+app.use('/api', extrasRouter);
 app.use('/api', shopRouter);
 app.use(
   '/api/admin',
@@ -60,6 +63,7 @@ app.use(
   adminCatalogRouter,
   adminMarketingRouter,
   adminOpsRouter,
+  adminExtrasRouter,
 );
 
 app.use(notFound);

@@ -3,6 +3,7 @@ import { prisma } from '../db';
 import { primaryWebUrl } from '../env';
 import { releaseOrderStock } from './inventory';
 import { emailLayout, escapeHtml, sendMail } from './mailer';
+import { revokeWheelCoupon, wheelState } from './wheel';
 
 export const money = (n: number) => '$' + n.toLocaleString('es-CO');
 
@@ -11,6 +12,7 @@ export async function cancelOrder(orderId: string, reason: string, userId?: stri
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     if (order.status === 'CANCELLED') return;
     await releaseOrderStock(tx, orderId, userId);
+    await revokeWheelCoupon(tx, orderId);
     await tx.order.update({
       where: { id: orderId },
       data: {
@@ -77,13 +79,16 @@ export async function sendOrderEmail(orderId: string, kind: 'created' | 'paid' |
     kind === 'shipped' && order.trackingNumber
       ? `<p>Transportadora: <b>${escapeHtml(order.carrier ?? '')}</b><br>Guía: <b>${escapeHtml(order.trackingNumber)}</b></p>`
       : '';
+  // Invitación a girar la ruleta cuando el pago queda confirmado
+  const wheel = kind === 'paid' ? await wheelState(order) : null;
+  const spinInvite = wheel?.eligible ? '<p><b>¡Ganaste un giro en la ruleta!</b> Entra a tu pedido y prueba tu suerte.</p>' : '';
   await sendMail({
     to: order.email,
     subject: `${titles[kind]} · THE STRIP`,
     html: emailLayout({
       title: titles[kind],
-      bodyHtml: `<p>Hola ${escapeHtml(order.name.split(' ')[0])},</p><ul>${items}</ul><p>Total: <b>${money(order.total)}</b></p>${extra}`,
-      ctaLabel: 'Ver mi pedido',
+      bodyHtml: `<p>Hola ${escapeHtml(order.name.split(' ')[0])},</p><ul>${items}</ul><p>Total: <b>${money(order.total)}</b></p>${extra}${spinInvite}`,
+      ctaLabel: wheel?.eligible ? 'Girar la ruleta' : 'Ver mi pedido',
       ctaUrl: link,
     }),
   });

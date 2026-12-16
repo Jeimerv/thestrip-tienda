@@ -24,6 +24,8 @@ export interface FieldDef {
 interface Props<T> {
   title: string;
   subtitle?: string;
+  /** Contenido entre el encabezado y la tabla (ayudas, avisos) */
+  intro?: React.ReactNode;
   endpoint: string;
   noun: string;
   columns: Column<T>[];
@@ -44,7 +46,7 @@ function RemoteSelect({ def, value, onChange }: { def: FieldDef; value: any; onC
   return <SelectField label={def.label} hint={def.hint} value={value} onChange={onChange} options={opts} placeholder="Selecciona…" className={def.span === 2 ? 'sm:col-span-2' : ''} />;
 }
 
-export function CrudPage<T extends { id: string }>({ title, subtitle, endpoint, noun, columns, fields, defaults, fromRow, toPayload, rowActions, wide }: Props<T>) {
+export function CrudPage<T extends { id: string }>({ title, subtitle, intro, endpoint, noun, columns, fields, defaults, fromRow, toPayload, rowActions, wide }: Props<T>) {
   const { data, mutate } = useSWR<T[]>(endpoint, fetcher);
   const [editing, setEditing] = useState<Record<string, any> | null>(null);
   const [busy, setBusy] = useState(false);
@@ -109,6 +111,7 @@ export function CrudPage<T extends { id: string }>({ title, subtitle, endpoint, 
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} actions={<button onClick={openNew} className="btn-ink btn-sm"><Plus size={14} /> Nuevo</button>} />
+      {intro}
       <DataTable rows={data} columns={cols} onRowClick={openEdit} />
 
       <Modal

@@ -47,4 +47,21 @@ export async function ensureBaseData(log: (msg: string) => void = console.log) {
     });
     log('✔ Zonas de domicilio por defecto creadas (edítalas en el panel)');
   }
+
+  // Premios de ejemplo para la ruleta (se crean una sola vez; la ruleta empieza APAGADA)
+  if (!(await prisma.setting.findUnique({ where: { key: 'wheelSeeded' } }))) {
+    if ((await prisma.wheelPrize.count()) === 0) {
+      await prisma.wheelPrize.createMany({
+        data: [
+          { label: '10% OFF', type: 'PERCENT', value: 10, weight: 20, position: 0 },
+          { label: 'Sigue participando', type: 'NONE', weight: 20, position: 1 },
+          { label: 'Envío gratis', type: 'FREE_SHIPPING', weight: 20, position: 2 },
+          { label: '5% OFF', type: 'PERCENT', value: 5, weight: 25, position: 3 },
+          { label: 'Gorra gratis', type: 'GIFT', weight: 3, maxWins: 10, position: 4 },
+          { label: '$20.000', type: 'FIXED', value: 20000, weight: 12, minSubtotal: 80000, position: 5 },
+        ],
+      });
+    }
+    await prisma.setting.create({ data: { key: 'wheelSeeded', value: true } });
+  }
 }

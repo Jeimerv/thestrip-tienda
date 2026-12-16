@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BadgePercent, Boxes, ClipboardList, FolderTree, Gauge, Image as ImageIcon, KeyRound, LayoutGrid, ListChecks, LogOut, Mail, Megaphone, Menu, Package, ScrollText,
-  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X,
+  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X, Disc3, Undo2,
 } from 'lucide-react';
 import { api, can, useSession } from '@/lib/api';
 import { Logo, Spinner } from '../ui';
@@ -22,10 +22,17 @@ const NAV: { group: string; items: { href: string; label: string; icon: any; per
       { href: '/admin/inventory', label: 'Inventario', icon: Boxes, perms: ['inventory.manage'] },
     ],
   },
-  { group: 'Ventas', items: [{ href: '/admin/orders', label: 'Pedidos', icon: ClipboardList, perms: ['orders.view'] }] },
+  {
+    group: 'Ventas',
+    items: [
+      { href: '/admin/orders', label: 'Pedidos', icon: ClipboardList, perms: ['orders.view'] },
+      { href: '/admin/returns', label: 'Devoluciones', icon: Undo2, perms: ['orders.view'] },
+    ],
+  },
   {
     group: 'Marketing',
     items: [
+      { href: '/admin/wheel', label: 'Ruleta', icon: Disc3, perms: ['coupons.manage'] },
       { href: '/admin/coupons', label: 'Cupones', icon: Tag, perms: ['coupons.manage'] },
       { href: '/admin/promotions', label: 'Promociones', icon: BadgePercent, perms: ['promotions.manage'] },
       { href: '/admin/campaigns', label: 'Campañas', icon: Megaphone, perms: ['campaigns.manage'] },

@@ -28,6 +28,7 @@ export default async function HomePage() {
 
   const hero = banners?.find((b) => b.placement === 'HERO');
   const promo = campaigns?.[0];
+  const promoBanners = banners?.filter((b) => b.placement === 'PROMO') ?? [];
 
   return (
     <>
@@ -37,6 +38,26 @@ export default async function HomePage() {
       <div className="barber h-5 border-y-2 border-ink" aria-hidden />
 
       <OutfitStory initial={outfit} />
+
+      {promoBanners.map((b) => (
+        <section key={b.id} className="mx-auto max-w-[1500px] px-4 py-10 sm:px-8">
+          <Reveal className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-ink p-8 text-white sm:p-14">
+            {b.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={b.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+            )}
+            <div className="relative">
+              <h2 className="max-w-3xl font-display text-5xl uppercase leading-[0.92] sm:text-7xl">{b.title}</h2>
+              {b.subtitle && <p className="mt-3 max-w-md text-sm text-white/80">{b.subtitle}</p>}
+              {b.ctaUrl && (
+                <Link href={b.ctaUrl} className="btn-lime mt-6">
+                  {b.ctaLabel ?? 'Ver más'} <ArrowUpRight size={18} />
+                </Link>
+              )}
+            </div>
+          </Reveal>
+        </section>
+      ))}
       <CategoryRail categories={categories ?? []} />
 
       {/* Nuevo drop */}

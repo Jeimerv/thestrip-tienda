@@ -7,6 +7,8 @@ import { api, fetcher } from '@/lib/api';
 import { PAYMENT_METHOD, PAYMENT_STATUS, ORDER_STATUS, dateTime, money } from '@/lib/format';
 import type { PublicOrder } from '@/lib/types';
 import { ProductArt } from './ProductArt';
+import { ReturnsCard } from './ReturnsCard';
+import { PrizeWheelCard } from './wheel/PrizeWheelCard';
 import { Spinner } from './ui';
 
 const STEPS = [
@@ -91,6 +93,8 @@ export function OrderView({ id, fresh }: { id: string; fresh?: boolean }) {
         <p className="mt-8 rounded-3xl bg-smoke p-6 text-sm">Pagarás <b>{money(o.total)}</b> en efectivo al recibir tu pedido. Te contactaremos para confirmar el envío.</p>
       )}
 
+      <PrizeWheelCard orderId={id} orderNumber={o.number} />
+
       {o.trackingNumber && (
         <div className="mt-8 rounded-3xl bg-ink p-6 text-paper">
           <p className="label-mono text-lime">Guía de envío</p>
@@ -131,6 +135,8 @@ export function OrderView({ id, fresh }: { id: string; fresh?: boolean }) {
           </div>
         </div>
       </div>
+
+      <ReturnsCard orderId={id} />
 
       <div className="mt-10 flex gap-3">
         <Link href="/tienda" className="btn-ink">Seguir comprando</Link>

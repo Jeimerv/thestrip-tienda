@@ -1,6 +1,7 @@
 'use client';
 import { Eye, Mail, Send } from 'lucide-react';
 import { CrudPage } from '@/components/admin/CrudPage';
+import { HowTo } from '@/components/admin/HowTo';
 import { Badge, toast, toastError } from '@/components/admin/kit';
 import { api } from '@/lib/api';
 import { dateShort } from '@/lib/format';
@@ -10,6 +11,16 @@ const STATUS: Record<string, { l: string; t: string }> = { DRAFT: { l: 'Borrador
 export default function CampaignsPage() {
   return (
     <CrudPage<any>
+      intro={
+        <HowTo
+          steps={[
+            ['Crea la campaña', 'Título, mensaje, imagen y, si quieres, un cupón (creado antes en Cupones) y una colección de productos.'],
+            ['Se publica sola', 'Tiene su página /campana/… y la primera activa aparece en la portada. Usa las fechas para programarla.'],
+            ['Comparte el enlace', 'El ícono del ojo abre la página: copia ese enlace para historias, WhatsApp o la biografía de Instagram.'],
+            ['Correo (opcional)', 'Con tipo “Correo”, el sobre envía una prueba y el avión la manda a todos los suscriptores. Necesita Resend.'],
+          ]}
+        />
+      }
       title="Campañas"
       subtitle="Una campaña WEB crea una página de aterrizaje (/campana/…) con cupón y colección. Una campaña de CORREO además se envía a todos los suscriptores del boletín."
       endpoint="/admin/campaigns"
@@ -20,7 +31,7 @@ export default function CampaignsPage() {
       columns={[
         { key: 'name', label: 'Campaña', render: (r) => <span><b>{r.name}</b><br /><span className="font-mono text-xs text-mute">/campana/{r.slug}</span></span> },
         { key: 'kind', label: 'Tipo', render: (r) => <Badge tone={r.kind === 'EMAIL' ? 'bg-sky-200' : 'bg-smoke'}>{r.kind === 'EMAIL' ? 'Correo + web' : 'Web'}</Badge> },
-        { key: 'status', label: 'Estado', render: (r) => <span><Badge tone={STATUS[r.status].t}>{STATUS[r.status].l}</Badge>{r.status === 'SENT' && <span className="ml-2 text-xs text-mute">{r.sentCount} envíos · {r.sentAt && dateShort(r.sentAt)}</span>}</span> },
+        { key: 'status', label: 'Envío por correo', render: (r) => r.kind !== 'EMAIL' ? '—' : <span><Badge tone={STATUS[r.status].t}>{STATUS[r.status].l}</Badge>{r.status === 'SENT' && <span className="ml-2 text-xs text-mute">{r.sentCount} envíos · {r.sentAt && dateShort(r.sentAt)}</span>}</span> },
         { key: 'coupon', label: 'Cupón', render: (r) => (r.couponCode ? <code className="font-mono text-xs">{r.couponCode}</code> : '—') },
         { key: 'active', label: 'Publicada', render: (r) => <Badge tone={r.active ? 'bg-lime' : 'bg-smoke'}>{r.active ? 'Sí' : 'No'}</Badge> },
       ]}

@@ -29,6 +29,7 @@ export function Footer() {
                 <li><Link href="/tienda?sort=new" className="hover:text-lime">Nuevo</Link></li>
                 <li><Link href="/tienda?offers=1" className="hover:text-lime">Ofertas</Link></li>
                 <li><Link href="/cuenta" className="hover:text-lime">Mi cuenta</Link></li>
+                <li><Link href="/seguimiento" className="hover:text-lime">Rastrear, cambios y devoluciones</Link></li>
               </ul>
             </div>
             <div>

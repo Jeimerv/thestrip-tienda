@@ -77,6 +77,7 @@ export function HeroStage({ banner }: { banner?: Banner }) {
             </span>
           ))}
         </h1>
+        {banner?.subtitle && <p className="mt-4 max-w-md text-sm text-white/70">{banner.subtitle}</p>}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href={banner?.ctaUrl ?? '/tienda'} className="btn-lime">
             {banner?.ctaLabel ?? 'Comprar ahora'} <ArrowUpRight size={18} />

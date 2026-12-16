@@ -26,6 +26,22 @@ export const SETTING_DEFAULTS = {
     codMax: 800000,
     transferInstructions: 'Transfiere a Bancolombia Ahorros 000-000000-00 a nombre de THE STRIP y envía el comprobante por WhatsApp.',
   },
+  wheel: {
+    enabled: false,
+    minPurchase: 140000,
+    title: 'Gira y gana',
+    subtitle: 'Por tu compra tienes un giro en la ruleta de The Strip.',
+    validDays: 30,
+  },
+  returns: {
+    enabled: true,
+    windowDays: 15,
+    allowCredit: true,
+    allowMoney: true,
+    allowExchange: true,
+    creditDays: 180,
+    policy: 'La prenda debe estar sin usar, sin lavar y con sus etiquetas. Revisamos tu solicitud y te contactamos.',
+  },
   newsletter: {
     enabled: true,
     title: 'Entra a la lista y llévate 10% OFF',

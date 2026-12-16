@@ -213,6 +213,22 @@ const settingSchemas: Record<SettingKey, z.ZodTypeAny> = {
     codMax: z.coerce.number().int().min(0),
     transferInstructions: z.string(),
   }),
+  wheel: z.object({
+    enabled: z.boolean(),
+    minPurchase: z.coerce.number().int().min(0),
+    title: z.string().min(1),
+    subtitle: z.string(),
+    validDays: z.coerce.number().int().min(1).max(365),
+  }),
+  returns: z.object({
+    enabled: z.boolean(),
+    windowDays: z.coerce.number().int().min(1).max(365),
+    allowCredit: z.boolean(),
+    allowMoney: z.boolean(),
+    allowExchange: z.boolean(),
+    creditDays: z.coerce.number().int().min(1).max(730),
+    policy: z.string(),
+  }),
   newsletter: z.object({
     enabled: z.boolean(),
     title: z.string(),

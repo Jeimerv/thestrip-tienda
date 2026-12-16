@@ -37,3 +37,13 @@ export const DEPARTMENTS = [
   'Meta', 'Nariño', 'Norte de Santander', 'Putumayo', 'Quindío', 'Risaralda', 'San Andrés y Providencia', 'Santander',
   'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
 ];
+
+export const RETURN_STATUS: Record<string, { label: string; tone: string }> = {
+  REQUESTED: { label: 'Nueva', tone: 'bg-amber-200 text-amber-900' },
+  APPROVED: { label: 'Aprobada', tone: 'bg-sky-200 text-sky-900' },
+  RECEIVED: { label: 'Recibida', tone: 'bg-indigo-200 text-indigo-900' },
+  RESOLVED: { label: 'Resuelta', tone: 'bg-emerald-200 text-emerald-900' },
+  REJECTED: { label: 'Rechazada', tone: 'bg-red-200 text-red-900' },
+};
+
+export const RESOLUTION: Record<string, string> = { CREDIT: 'Saldo a favor', MONEY: 'Reembolso', EXCHANGE: 'Cambio' };

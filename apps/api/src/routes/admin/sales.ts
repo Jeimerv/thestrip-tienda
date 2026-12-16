@@ -138,6 +138,7 @@ adminSalesRouter.patch(
     if (d.carrier !== undefined) data.carrier = d.carrier || null;
     if (d.adminNotes !== undefined) data.adminNotes = d.adminNotes || null;
     if (d.paymentStatus) data.paymentStatus = d.paymentStatus;
+    if (d.status === 'DELIVERED' && !order.deliveredAt) data.deliveredAt = new Date();
 
     if (d.status && d.status !== 'CANCELLED') {
       if (order.status === 'CANCELLED') throw new HttpError(400, 'Un pedido cancelado no se puede reactivar');

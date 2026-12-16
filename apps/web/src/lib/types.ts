@@ -108,6 +108,8 @@ export interface PublicSettings {
     codMax: number;
     transferInstructions: string;
   };
+  wheel?: { enabled: boolean; minPurchase: number };
+  returns?: { enabled: boolean; windowDays: number };
   newsletter: { enabled: boolean; title: string; subtitle: string; couponType: string; couponValue: number };
 }
 
