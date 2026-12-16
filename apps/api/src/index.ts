@@ -20,6 +20,8 @@ import { authRouter } from './routes/auth';
 import { extrasRouter } from './routes/extras';
 import { catalogRouter } from './routes/catalog';
 import { paymentsRouter } from './routes/payments';
+import { adminWhatsappRouter } from './routes/admin/whatsapp';
+import { whatsappRouter } from './routes/whatsapp';
 import { shopRouter } from './routes/shop';
 
 const app = express();
@@ -36,6 +38,8 @@ app.use(
   }),
 );
 app.use(morgan(isProd ? 'combined' : 'dev'));
+// Va antes del lector de JSON: la firma de Meta se calcula sobre el cuerpo sin procesar
+app.use('/api/whatsapp', whatsappRouter);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
@@ -64,6 +68,7 @@ app.use(
   adminMarketingRouter,
   adminOpsRouter,
   adminExtrasRouter,
+  adminWhatsappRouter,
 );
 
 app.use(notFound);

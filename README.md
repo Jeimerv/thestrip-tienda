@@ -99,6 +99,19 @@ El navegador solo habla con `tu-tienda.vercel.app/api/…`; Vercel lo reenvía a
 - Textos, WhatsApp, Instagram, envíos y cupón de bienvenida: se editan en el panel, sin tocar código.
 - Productos sin foto muestran arte generado con los colores de sus variantes.
 
+## Soporte por WhatsApp
+
+Usa la API oficial de WhatsApp Business (Cloud API de Meta). En el panel → **WhatsApp**:
+
+- **Probar el bot:** simulador que funciona sin conectar nada.
+- **Bandeja:** conversaciones, respuestas del equipo y pedidos del cliente.
+- **Configurar:** encender el bot, mensajes, horario, preguntas frecuentes y avisos del pedido.
+- **Conectar:** estado, pasos en Meta y dirección del webhook.
+
+Variables en Render: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN`.
+El bot y los avisos vienen apagados. El bot solo muestra un pedido al celular que hizo la compra,
+o a quien da el número de pedido y el correo. Los avisos solo llegan a quien marca la casilla al comprar.
+
 ## Antes de vender en serio
 
 - [ ] **Addi**: su documentación técnica es privada para aliados. La integración (`apps/api/src/payments/addi.ts`) sigue el flujo estándar OAuth → solicitud online → redirección → callback, pero **no pude contrastarla con su documentación**. Pruébala en su ambiente *staging* y ajusta nombres de campos/URLs si difieren. Todo lo específico de Addi está en ese archivo.

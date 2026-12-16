@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useSettings } from '@/lib/api';
+import { whatsappLink } from '@/lib/whatsapp';
 import { NewsletterForm } from './NewsletterForm';
 import { Badge } from './Brand';
 
 export function Footer() {
   const s = useSettings();
   const store = s?.store;
-  const wa = store?.whatsapp ? `https://wa.me/${store.whatsapp.replace(/\D/g, '')}` : undefined;
+  const wa = whatsappLink(store?.whatsapp);
 
   return (
     <footer className="mt-24 bg-ink text-paper">

@@ -4,6 +4,7 @@ import { primaryWebUrl } from '../env';
 import { releaseOrderStock } from './inventory';
 import { emailLayout, escapeHtml, sendMail } from './mailer';
 import { revokeWheelCoupon, wheelState } from './wheel';
+import { notifyOrder } from './whatsapp/notify';
 
 export const money = (n: number) => '$' + n.toLocaleString('es-CO');
 
@@ -66,6 +67,8 @@ export async function applyPaymentResult(
 export async function sendOrderEmail(orderId: string, kind: 'created' | 'paid' | 'shipped') {
   const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!order) return;
+  // Sin esperar: WhatsApp no debe demorar la compra
+  void notifyOrder(orderId, kind);
   const link = `${primaryWebUrl}/pedido/${order.publicId}`;
   const items = order.items
     .map((i) => `<li>${escapeHtml(i.name)}${i.size ? ' · ' + escapeHtml(i.size) : ''} × ${i.qty} — ${money(i.unitPrice * i.qty)}</li>`)

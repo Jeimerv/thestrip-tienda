@@ -28,6 +28,12 @@ const schema = z.object({
   WOMPI_EVENTS_SECRET: opt,
   WOMPI_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
 
+  // WhatsApp Business Platform (Cloud API de Meta)
+  WHATSAPP_TOKEN: opt,
+  WHATSAPP_PHONE_ID: opt,
+  WHATSAPP_VERIFY_TOKEN: opt,
+  WHATSAPP_APP_SECRET: opt,
+  WHATSAPP_API_VERSION: z.string().default('v27.0'),
   // Addi (compra ahora, paga después)
   ADDI_CLIENT_ID: opt,
   ADDI_CLIENT_SECRET: opt,

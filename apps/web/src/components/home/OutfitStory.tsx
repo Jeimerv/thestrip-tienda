@@ -136,7 +136,7 @@ function Stage({ data }: { data: OutfitData }) {
               <span className="label-mono">Tu pinta</span>
               <CountUp value={total} className="font-display text-3xl lg:text-5xl" />
             </div>
-            <div className="mt-2 flex gap-2 lg:mt-4">
+            <div className="mr-14 mt-2 flex gap-2 sm:mr-16 lg:mr-0 lg:mt-4">
               <motion.button whileTap={{ scale: 0.96 }} onClick={addAll} disabled={landed < SLOTS.length} className="btn-ink flex-1 !py-3">
                 <ShoppingBag size={16} /> {done ? '¡Agregada!' : landed < SLOTS.length ? SLOTS.length - landed === 1 ? 'Falta 1 pieza' : `Faltan ${SLOTS.length - landed} piezas` : 'Llevar la pinta'}
               </motion.button>

@@ -9,6 +9,7 @@ import { prisma, type Db } from '../db';
 import { primaryWebUrl } from '../env';
 import { HttpError } from '../http';
 import { adjustStock } from './inventory';
+import { notifyReturn } from './whatsapp/notify';
 import { emailLayout, escapeHtml, sendMail } from './mailer';
 import { getSetting } from './settings';
 import { goodsValue, revokeWheelCoupon } from './wheel';
@@ -203,6 +204,7 @@ export async function applyReturnAction(id: string, input: ReturnAction, userId:
 }
 
 async function notify(returnId: string, kind: 'requested' | 'approved' | 'rejected' | 'received' | 'resolved') {
+  void notifyReturn(returnId);
   const r = await prisma.returnRequest.findUnique({ where: { id: returnId }, include: { order: true } });
   if (!r) return;
   const title = {

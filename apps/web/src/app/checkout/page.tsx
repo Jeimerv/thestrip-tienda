@@ -25,6 +25,7 @@ export default function CheckoutPage() {
 
   const [f, setF] = useState({ name: '', email: '', phone: '', docType: 'CC', docNumber: '' });
   const [method, setMethod] = useState<'DELIVERY' | 'PICKUP'>('DELIVERY');
+  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [addr, setAddr] = useState({ department: '', city: '', address: '', notes: '' });
   const [pay, setPay] = useState<PayMethod | ''>('');
   const [busy, setBusy] = useState(false);
@@ -74,6 +75,7 @@ export default function CheckoutPage() {
           items: items.map((i) => ({ variantId: i.variantId, qty: i.qty })),
           couponCode: couponCode || undefined,
           paymentMethod: pay,
+          whatsappOptIn: !!settings?.whatsapp?.notify && whatsappOptIn,
         },
       });
       clear();
@@ -115,6 +117,12 @@ export default function CheckoutPage() {
               <Input label={pay === 'ADDI' ? 'Documento (requerido)' : 'Documento (opcional)'} value={f.docNumber} onChange={set('docNumber')} required={pay === 'ADDI'} inputMode="numeric" />
             </div>
           </div>
+          {settings?.whatsapp?.notify && (
+            <label className="mt-4 flex cursor-pointer items-center gap-3 text-sm">
+              <input type="checkbox" checked={whatsappOptIn} onChange={(e) => setWhatsappOptIn(e.target.checked)} className="h-5 w-5 accent-ink" />
+              Quiero recibir el estado de mi pedido por WhatsApp en este celular
+            </label>
+          )}
         </Section>
 
         <Section n="2" title="Entrega">

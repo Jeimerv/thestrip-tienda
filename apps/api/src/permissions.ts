@@ -9,6 +9,7 @@ export const PERMISSIONS: Record<string, { label: string; group: string }> = {
   'inventory.manage': { label: 'Ver y ajustar inventario', group: 'Inventario' },
   'orders.view': { label: 'Ver pedidos', group: 'Ventas' },
   'orders.manage': { label: 'Cambiar estado de pedidos y despachos', group: 'Ventas' },
+  'support.manage': { label: 'Atender el soporte por WhatsApp', group: 'Ventas' },
   'coupons.manage': { label: 'Gestionar cupones', group: 'Marketing' },
   'promotions.manage': { label: 'Gestionar promociones automáticas', group: 'Marketing' },
   'campaigns.manage': { label: 'Gestionar campañas y correos', group: 'Marketing' },
@@ -38,7 +39,7 @@ export const DEFAULT_ROLES: { name: string; description: string; permissions: st
   {
     name: 'Despachos',
     description: 'Ver y despachar pedidos',
-    permissions: ['dashboard.view', 'orders.view', 'orders.manage', 'inventory.manage'],
+    permissions: ['dashboard.view', 'orders.view', 'orders.manage', 'inventory.manage', 'support.manage'],
   },
   {
     name: 'Marketing',

@@ -61,6 +61,15 @@ services:
         sync: false
       - key: ADDI_CALLBACK_TOKEN
         generateValue: true
+      # WhatsApp Business Platform (Meta)
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
       # Correos (Resend)
       - key: RESEND_API_KEY
         sync: false

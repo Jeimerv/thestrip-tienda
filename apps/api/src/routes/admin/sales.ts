@@ -6,6 +6,7 @@ import { asyncHandler, HttpError } from '../../http';
 import { audit } from '../../lib/audit';
 import { adjustStock, releaseOrderStock } from '../../lib/inventory';
 import { cancelOrder, sendOrderEmail } from '../../lib/orderService';
+import { notifyOrder } from '../../lib/whatsapp/notify';
 import { requirePermission } from '../../middleware/auth';
 
 export const adminSalesRouter = Router();
@@ -157,6 +158,9 @@ adminSalesRouter.patch(
       });
     }
     if (d.status === 'SHIPPED' && order.status !== 'SHIPPED') await sendOrderEmail(id, 'shipped');
+    // Confirmación manual de una transferencia y entrega: aviso por WhatsApp
+    if (data.paymentStatus === 'APPROVED' && order.paymentStatus !== 'APPROVED' && order.paymentMethod === 'TRANSFER') void notifyOrder(id, 'paid');
+    if (d.status === 'DELIVERED' && order.status !== 'DELIVERED') void notifyOrder(id, 'delivered');
 
     await audit(req, 'actualizar pedido', 'pedido', id, { number: order.number, ...d } as Prisma.InputJsonValue);
     res.json(await prisma.order.findUnique({ where: { id }, include: { items: true, payments: { orderBy: { createdAt: 'desc' } } } }));

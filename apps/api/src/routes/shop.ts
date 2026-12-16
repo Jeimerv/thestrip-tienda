@@ -61,6 +61,7 @@ const orderSchema = z
     items: itemsSchema,
     couponCode: z.string().trim().optional(),
     paymentMethod: z.enum(['WOMPI', 'ADDI', 'COD', 'TRANSFER']),
+    whatsappOptIn: z.boolean().default(false),
   })
   .refine((d) => d.shipping.method === 'PICKUP' || (d.shipping.department && d.shipping.city && d.shipping.address), {
     message: 'Completa la dirección de entrega',
@@ -157,6 +158,7 @@ shopRouter.post(
             email: data.customer.email,
             name: data.customer.name,
             phone: data.customer.phone,
+            whatsappOptIn: data.whatsappOptIn,
             docType: data.customer.docType,
             docNumber: data.customer.docNumber,
             shipMethod: data.shipping.method,

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BadgePercent, Boxes, ClipboardList, FolderTree, Gauge, Image as ImageIcon, KeyRound, LayoutGrid, ListChecks, LogOut, Mail, Megaphone, Menu, Package, ScrollText,
-  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X, Disc3, Undo2,
+  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X, Disc3, Undo2, MessageCircle,
 } from 'lucide-react';
 import { api, can, useSession } from '@/lib/api';
 import { Logo, Spinner } from '../ui';
@@ -27,6 +27,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: any; per
     items: [
       { href: '/admin/orders', label: 'Pedidos', icon: ClipboardList, perms: ['orders.view'] },
       { href: '/admin/returns', label: 'Devoluciones', icon: Undo2, perms: ['orders.view'] },
+      { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle, perms: ['support.manage'] },
     ],
   },
   {

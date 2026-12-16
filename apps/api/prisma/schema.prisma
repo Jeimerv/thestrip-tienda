@@ -254,6 +254,8 @@ model Order {
   adminNotes     String?
   stockReleased  Boolean         @default(false)
   deliveredAt    DateTime?
+  // El cliente autorizó avisos del pedido por WhatsApp
+  whatsappOptIn  Boolean         @default(false)
   returns        ReturnRequest[]
   wheelSpin      WheelSpin?
   items          OrderItem[]
@@ -501,4 +503,57 @@ model ReturnRequest {
 
   @@index([orderId])
   @@index([status, createdAt])
+}
+
+// ───────────── Soporte por WhatsApp ─────────────
+
+enum ChatStatus {
+  BOT
+  HUMAN
+  CLOSED
+}
+
+enum ChatDirection {
+  IN
+  OUT
+}
+
+model ChatConversation {
+  id            String        @id @default(cuid())
+  // Solo dígitos, con indicativo (573001234567)
+  phone         String
+  // true = creada en el simulador del panel; nunca envía nada a WhatsApp
+  simulated     Boolean       @default(false)
+  name          String?
+  status        ChatStatus    @default(BOT)
+  // Paso del menú en el que va el bot
+  step          String?
+  misses        Int           @default(0)
+  unread        Int           @default(0)
+  lastInboundAt DateTime?
+  lastMessageAt DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  messages      ChatMessage[]
+
+  @@unique([phone, simulated])
+  @@index([status, lastMessageAt])
+}
+
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  direction      ChatDirection
+  // CUSTOMER, BOT, AGENT o SYSTEM (avisos automáticos)
+  author         String
+  body           String
+  // Id que asigna WhatsApp; evita procesar dos veces el mismo mensaje
+  externalId     String?          @unique
+  // Impide repetir un aviso automático del mismo pedido
+  dedupeKey      String?          @unique
+  status         String?
+  error          String?
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, createdAt])
 }

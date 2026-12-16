@@ -109,6 +109,7 @@ export interface PublicSettings {
     transferInstructions: string;
   };
   wheel?: { enabled: boolean; minPurchase: number };
+  whatsapp?: { notify: boolean };
   returns?: { enabled: boolean; windowDays: number };
   newsletter: { enabled: boolean; title: string; subtitle: string; couponType: string; couponValue: number };
 }

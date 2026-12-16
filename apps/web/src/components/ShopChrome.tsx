@@ -4,6 +4,7 @@ import { CartDrawer } from './CartDrawer';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { NewsletterPopup } from './NewsletterPopup';
+import { WhatsAppButton } from './WhatsAppButton';
 
 /** Cabecera, pie, carrito y ventana del boletín. El panel /admin tiene su propia interfaz. */
 export function ShopChrome({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export function ShopChrome({ children }: { children: React.ReactNode }) {
       <main id="contenido">{children}</main>
       <Footer />
       <CartDrawer />
+      <WhatsAppButton />
       <NewsletterPopup />
     </>
   );

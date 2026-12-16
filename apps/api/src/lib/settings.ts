@@ -42,6 +42,42 @@ export const SETTING_DEFAULTS = {
     creditDays: 180,
     policy: 'La prenda debe estar sin usar, sin lavar y con sus etiquetas. Revisamos tu solicitud y te contactamos.',
   },
+  whatsappBot: {
+    enabled: false,
+    greeting: '¡Hola! Soy el asistente de The Strip Store. ¿En qué te ayudo?',
+    handoffMessage: 'Listo, un asesor te escribe por este chat. Cuéntanos mientras tanto qué necesitas.',
+    offHoursMessage: 'Ahora estamos fuera de horario. Te respondemos apenas abramos.',
+    // Horario de atención humana (hora de Colombia). 0 = domingo
+    hoursDays: [1, 2, 3, 4, 5, 6] as number[],
+    hoursFrom: '10:00',
+    hoursTo: '19:00',
+    faqs: [
+      {
+        title: 'Ayuda con tallas',
+        keywords: 'talla, tallas, medida, medidas, horma, queda grande, queda pequeño',
+        answer: 'Cada producto muestra sus tallas en la tienda. Cuéntanos qué prenda te gusta y qué talla usas normalmente, y escribe *asesor* para que te ayudemos a elegir.',
+      },
+      {
+        title: 'Tienda y horarios',
+        keywords: 'horario, horarios, direccion, ubicacion, donde estan, local, tienda fisica, abren',
+        answer: 'Estamos en Medellín. Atendemos de lunes a sábado de 10 a. m. a 7 p. m. Escribe *asesor* y te compartimos la dirección.',
+      },
+    ] as { title: string; keywords: string; answer: string }[],
+    // Avisos automáticos (solo a quien los autorizó al comprar)
+    notify: false,
+    notifyCreated: true,
+    notifyPaid: true,
+    notifyShipped: true,
+    notifyDelivered: true,
+    notifyReturns: true,
+    // Plantillas aprobadas en Meta, para escribir cuando pasaron más de 24 h
+    templateLanguage: 'es_CO',
+    templateCreated: '',
+    templatePaid: '',
+    templateShipped: '',
+    templateDelivered: '',
+    templateReturns: '',
+  },
   newsletter: {
     enabled: true,
     title: 'Entra a la lista y llévate 10% OFF',
