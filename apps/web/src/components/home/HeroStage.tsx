@@ -69,7 +69,8 @@ export function HeroStage({ banner }: { banner?: Banner }) {
 
         <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.6rem,7vw,6.5rem)] uppercase leading-[0.92]" aria-label={title}>
           {title.split(' ').map((w, i) => (
-            <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.06em] align-top" aria-hidden>
+            // El relleno superior evita que se corten las tildes (É, Á)
+            <span key={i} className="-mt-[0.18em] mr-[0.22em] inline-block overflow-hidden pb-[0.06em] pt-[0.18em] align-top" aria-hidden>
               <motion.span className="inline-block" initial={{ y: '115%', rotate: 8 }} animate={{ y: 0, rotate: 0 }} transition={{ duration: 0.8, delay: 0.35 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}>
                 {w}
               </motion.span>
