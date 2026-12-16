@@ -7,11 +7,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: '#0b0b0c',
-        paper: '#f3f1ec',
-        smoke: '#e4e1d9',
-        lime: '#d7ff3a',
-        flare: '#ff4a1c',
+        // Marca en blanco y negro. "lime" es el nombre del color de acento (hoy un plata claro).
+        ink: '#0a0a0a',
+        paper: '#f7f7f5',
+        smoke: '#e9e9e6',
+        lime: '#dededa',
+        flare: '#d92d20',
         mute: '#6b6b6f',
       },
       fontFamily: {

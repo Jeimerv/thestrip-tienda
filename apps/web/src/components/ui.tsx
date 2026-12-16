@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { Wordmark } from './Brand';
 
 export function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
   return (
@@ -50,15 +51,11 @@ export function Marquee({
   );
 }
 
-export function Logo({ name = 'THE STRIP', className = '' }: { name?: string; className?: string }) {
+export function Logo({ className = '' }: { name?: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 font-display uppercase leading-none tracking-[0.06em] ${className}`}>
-      <span className="flex h-[0.95em] items-stretch gap-[3px]" aria-hidden>
-        <i className="block w-[0.14em] bg-current" />
-        <i className="block w-[0.14em] bg-current" />
-        <i className="block w-[0.14em] bg-lime" style={{ boxShadow: '0 0 0 1px currentColor' }} />
-      </span>
-      {name}
+    <span className={`inline-flex items-center gap-2 leading-none ${className}`}>
+      <Wordmark />
+      <span className="font-mono text-[0.32em] font-semibold uppercase tracking-[0.35em]">Store</span>
     </span>
   );
 }

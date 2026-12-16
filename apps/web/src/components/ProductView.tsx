@@ -28,7 +28,9 @@ export function ProductView({ product: p }: { product: Product }) {
   const [open, setOpen] = useState<string | null>('desc');
 
   const needsSize = sizesForColor.some((v) => v.size);
-  const variant = sizesForColor.find((v) => (needsSize ? v.size === size : true));
+  // Con una sola talla (p. ej. "Única") no hace falta que el cliente la elija
+  const effectiveSize = size ?? (sizesForColor.length === 1 ? sizesForColor[0].size : null);
+  const variant = sizesForColor.find((v) => (needsSize ? v.size === effectiveSize : true));
   const price = variant?.price ?? p.price;
   const base = variant?.basePrice ?? p.comparePrice ?? null;
   const compare = p.comparePrice && p.comparePrice > price ? p.comparePrice : base && base > price ? base : null;
@@ -83,7 +85,7 @@ export function ProductView({ product: p }: { product: Product }) {
                 )}
               </motion.div>
             </AnimatePresence>
-            {p.discountPercent > 0 && <span className="label-mono absolute left-4 top-4 rounded-full bg-flare px-3 py-1.5 text-white">−{p.discountPercent}%</span>}
+            {p.discountPercent > 0 && <span className="label-mono absolute left-4 top-4 rounded-full bg-ink px-3 py-1.5 text-white">−{p.discountPercent}%</span>}
           </div>
         </div>
       </div>
@@ -119,7 +121,7 @@ export function ProductView({ product: p }: { product: Product }) {
             <p className="label-mono mb-3">Talla</p>
             <div className="flex flex-wrap gap-2">
               {sizesForColor.map((v) => (
-                <button key={v.id} disabled={v.stock < 1} onClick={() => { setSize(v.size); setQty(1); }} aria-pressed={size === v.size} className={`chip !min-w-[3.25rem] !py-3 ${size === v.size ? 'chip-on' : 'chip-off'} ${v.stock < 1 ? 'cursor-not-allowed line-through opacity-35' : ''}`}>
+                <button key={v.id} disabled={v.stock < 1} onClick={() => { setSize(v.size); setQty(1); }} aria-pressed={effectiveSize === v.size} className={`chip !min-w-[3.25rem] !py-3 ${effectiveSize === v.size ? 'chip-on' : 'chip-off'} ${v.stock < 1 ? 'cursor-not-allowed line-through opacity-35' : ''}`}>
                   {v.size}
                 </button>
               ))}

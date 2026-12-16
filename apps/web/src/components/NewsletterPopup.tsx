@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useSettings } from '@/lib/api';
+import { Badge } from './Brand';
 import { NewsletterForm } from './NewsletterForm';
 
 const KEY = 'ts-newsletter';
@@ -56,15 +57,11 @@ export function NewsletterPopup() {
             transition={{ type: 'spring', damping: 24, stiffness: 260 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative hidden bg-lime md:block">
-              <div className="stripes absolute inset-0 text-ink/90 [mask-image:linear-gradient(120deg,black,transparent_80%)]" />
-              <div className="absolute bottom-6 left-6 font-display text-[7rem] uppercase leading-[0.85] text-ink">
-                {offerWords(settings.newsletter.couponType, settings.newsletter.couponValue).map((w) => (
-                  <span key={w} className="block">
-                    {w}
-                  </span>
-                ))}
-              </div>
+            <div className="relative hidden flex-col items-center justify-center gap-6 bg-ink p-8 text-white md:flex">
+              <Badge className="h-auto w-44 rounded-full" />
+              <p className="text-center font-display text-6xl uppercase leading-[0.9]">
+                {offerWords(settings.newsletter.couponType, settings.newsletter.couponValue).join(' ')}
+              </p>
             </div>
             <div className="p-8 md:p-10">
               <button onClick={close} aria-label="Cerrar" className="absolute right-4 top-4 rounded-full p-2 hover:bg-ink hover:text-paper">

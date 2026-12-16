@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useSettings } from '@/lib/api';
 import { NewsletterForm } from './NewsletterForm';
-import { Logo } from './ui';
+import { Badge } from './Brand';
 
 export function Footer() {
   const s = useSettings();
@@ -52,7 +52,7 @@ export function Footer() {
         </div>
 
         <div className="select-none overflow-hidden pt-8">
-          <Logo name={store?.name ?? 'THE STRIP'} className="w-full justify-center text-[15vw] text-paper/90" />
+          <Badge className="mx-auto h-auto w-56 rounded-full" />
         </div>
         <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-paper/40">
           © {new Date().getFullYear()} {store?.name ?? 'THE STRIP'} · {store?.address}

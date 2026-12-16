@@ -10,12 +10,12 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', displ
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'THE STRIP — Ropa y accesorios con actitud', template: '%s · THE STRIP' },
-  description: 'Tienda online de ropa y accesorios. Envíos a todo Colombia, pago en cuotas con Addi, tarjetas, PSE y contra entrega.',
+  title: { default: 'The Strip Store — Nacidos para el éxito', template: '%s · The Strip Store' },
+  description: 'Streetwear, gorras, calzado y accesorios en Medellín. Envíos a todo Colombia, pago en cuotas con Addi, tarjetas, PSE y contra entrega.',
   openGraph: { type: 'website', locale: 'es_CO', siteName: 'THE STRIP' },
 };
 
-export const viewport: Viewport = { themeColor: '#0b0b0c', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

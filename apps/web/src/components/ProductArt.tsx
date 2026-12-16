@@ -41,7 +41,7 @@ export function ProductArt({ name, colors, label, className = '' }: { name: stri
   while (x < 400) {
     const w = 18 + Math.floor(rand() * 62);
     const useLime = i === 2 + Math.floor(rand() * 3);
-    const fill = useLime ? '#d7ff3a' : palette[(i + 1) % palette.length] === bg ? fg : palette[(i + 1) % palette.length];
+    const fill = useLime ? '#dededa' : palette[(i + 1) % palette.length] === bg ? fg : palette[(i + 1) % palette.length];
     stripes.push({ x, w, fill, o: useLime ? 1 : 0.18 + rand() * 0.45 });
     x += w + 10 + Math.floor(rand() * 34);
     i++;

@@ -5,12 +5,12 @@ import { prisma } from '../db';
 export const SETTING_DEFAULTS = {
   store: {
     name: 'THE STRIP',
-    tagline: 'Ropa y accesorios con actitud',
+    tagline: 'Nacidos para el éxito',
     email: 'hola@thestrip.co',
     phone: '+57 300 000 0000',
     whatsapp: '573000000000',
-    instagram: 'https://instagram.com/',
-    address: 'Colombia',
+    instagram: 'https://www.instagram.com/thestripcol/',
+    address: 'Medellín, Colombia',
     announcement: 'ENVÍO GRATIS EN COMPRAS SOBRE $200.000 · PAGA CON ADDI EN CUOTAS',
     pickupEnabled: true,
     pickupAddress: 'Retiro en tienda: Calle 00 # 00-00',

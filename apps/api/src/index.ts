@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { ensureBaseData } from './bootstrap';
 import { prisma } from './db';
+import { loadDemoCatalog } from './demo/loadCatalog';
 import { env, isProd, webOrigins } from './env';
 import { errorHandler, notFound } from './http';
 import { cancelOrder } from './lib/orderService';
@@ -83,7 +84,9 @@ async function expireStalePayments() {
 const server = app.listen(env.PORT, () => {
   console.log(`THE STRIP API escuchando en :${env.PORT} (${env.NODE_ENV})`);
   setInterval(expireStalePayments, 10 * 60 * 1000).unref();
-  ensureBaseData().catch((e) => console.error('ensureBaseData falló', e));
+  ensureBaseData()
+    .then(() => loadDemoCatalog())
+    .catch((e) => console.error('Carga de datos iniciales falló', e));
 });
 
 const shutdown = () => {

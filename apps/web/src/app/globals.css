@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --ink: #0b0b0c;
-  --paper: #f3f1ec;
-  --lime: #d7ff3a;
+  --ink: #0a0a0a;
+  --paper: #f7f7f5;
+  --lime: #dededa;
 }
 
 html {
@@ -48,7 +48,7 @@ body::after {
     @apply btn bg-ink text-paper hover:bg-lime hover:text-ink;
   }
   .btn-lime {
-    @apply btn bg-lime text-ink hover:bg-ink hover:text-lime;
+    @apply btn border-2 border-ink bg-white text-ink hover:bg-lime;
   }
   .btn-ghost {
     @apply btn border border-ink/80 text-ink hover:bg-ink hover:text-paper;

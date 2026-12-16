@@ -22,11 +22,10 @@ export default async function HomePage() {
 
   const hero = banners?.find((b) => b.placement === 'HERO');
   const promo = campaigns?.[0];
-  const storeName = settings?.store.name ?? 'THE STRIP';
 
   return (
     <>
-      <Hero banner={hero} storeName={storeName} />
+      <Hero banner={hero} />
 
       <div className="border-y-2 border-ink bg-lime py-4 font-display text-3xl uppercase text-ink sm:text-5xl">
         <Marquee items={['Nuevo drop', 'Envíos a todo el país', 'Paga en cuotas', 'Cambios fáciles', 'Hecho con actitud']} separator="●" speed="fast" />

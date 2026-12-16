@@ -328,7 +328,7 @@ shopRouter.post(
       html: emailLayout({
         title: `Bienvenido a la lista`,
         bodyHtml: `<p>Gracias por suscribirte. Aquí está tu cupón de <b>${escapeHtml(offer)}</b>:</p>
-          <p style="font-size:26px;font-weight:900;letter-spacing:.08em;background:#0b0b0c;color:#d7ff3a;padding:14px 18px;border-radius:12px;display:inline-block">${code}</p>
+          <p style="font-size:26px;font-weight:900;letter-spacing:.08em;background:#0b0b0c;color:#ffffff;padding:14px 18px;border-radius:12px;display:inline-block">${code}</p>
           <p>Válido hasta el ${endsAt.toLocaleDateString('es-CO')} y solo con este correo.</p>`,
         ctaLabel: 'Ir a la tienda',
         ctaUrl: `${primaryWebUrl}/tienda`,

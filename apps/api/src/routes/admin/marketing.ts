@@ -201,7 +201,7 @@ function campaignHtml(c: { title: string; body: string; ctaLabel: string | null;
     .join('');
   const img = c.image ? `<img src="${escapeHtml(c.image)}" alt="" style="width:100%;border-radius:14px;margin-bottom:16px">` : '';
   const coupon = c.couponCode
-    ? `<p style="font-size:22px;font-weight:900;letter-spacing:.08em;background:#0b0b0c;color:#d7ff3a;padding:12px 16px;border-radius:12px;display:inline-block">${escapeHtml(c.couponCode)}</p>`
+    ? `<p style="font-size:22px;font-weight:900;letter-spacing:.08em;background:#0b0b0c;color:#ffffff;padding:12px 16px;border-radius:12px;display:inline-block">${escapeHtml(c.couponCode)}</p>`
     : '';
   const url = c.ctaUrl ? (c.ctaUrl.startsWith('http') ? c.ctaUrl : `${primaryWebUrl}${c.ctaUrl}`) : `${primaryWebUrl}/campana/${c.slug}`;
   return emailLayout({

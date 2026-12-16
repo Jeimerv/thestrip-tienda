@@ -5,7 +5,7 @@ import { money } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { ProductArt } from './ProductArt';
 
-const isNew = (p: Product) => p.tags.includes('nuevo') || Date.now() - new Date(p.createdAt).getTime() < 14 * 86400000;
+const isNew = (p: Product) => p.tags.includes('nuevo');
 
 export function ProductCard({ product: p, priority = false }: { product: Product; priority?: boolean }) {
   const colors = [...new Map(p.variants.filter((v) => v.colorHex).map((v) => [v.color, v.colorHex!])).values()];
@@ -31,8 +31,8 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           )}
 
           <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-            {p.discountPercent > 0 && <span className="label-mono rounded-full bg-flare px-2.5 py-1 text-white">−{p.discountPercent}%</span>}
-            {isNew(p) && p.discountPercent === 0 && <span className="label-mono rounded-full bg-lime px-2.5 py-1 text-ink">Nuevo</span>}
+            {p.discountPercent > 0 && <span className="label-mono rounded-full bg-ink px-2.5 py-1 text-white">−{p.discountPercent}%</span>}
+            {isNew(p) && p.discountPercent === 0 && <span className="label-mono rounded-full border border-ink bg-white px-2.5 py-1 text-ink">Nuevo</span>}
           </div>
 
           {!p.inStock && (
