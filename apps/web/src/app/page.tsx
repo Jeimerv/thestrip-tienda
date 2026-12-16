@@ -43,11 +43,17 @@ export default async function HomePage() {
         <section key={b.id} className="mx-auto max-w-[1500px] px-4 py-10 sm:px-8">
           <Reveal className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-ink p-8 text-white sm:p-14">
             {b.image && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+              <>
+                {/* En celular la imagen va arriba del texto; en pantallas grandes, de fondo */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={b.image} alt="" className="-mx-8 -mt-8 mb-6 h-44 w-[calc(100%+4rem)] max-w-none object-cover object-right sm:absolute sm:inset-0 sm:m-0 sm:h-full sm:w-full" />
+                {/* Sombra detrás del texto para que se lea sobre cualquier foto */}
+                <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/60 to-transparent sm:block" />
+              </>
             )}
             <div className="relative">
-              <h2 className="max-w-3xl font-display text-5xl uppercase leading-[0.92] sm:text-7xl">{b.title}</h2>
+              {/* Interlineado holgado: con menos, la tilde de la Ñ se pega a la línea de arriba */}
+              <h2 className="max-w-xl font-display text-5xl uppercase leading-[1.1] sm:text-7xl sm:leading-[1.1]">{b.title}</h2>
               {b.subtitle && <p className="mt-3 max-w-md text-sm text-white/80">{b.subtitle}</p>}
               {b.ctaUrl && (
                 <Link href={b.ctaUrl} className="btn-lime mt-6">

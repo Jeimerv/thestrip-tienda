@@ -64,4 +64,22 @@ export async function ensureBaseData(log: (msg: string) => void = console.log) {
     }
     await prisma.setting.create({ data: { key: 'wheelSeeded', value: true } });
   }
+
+  // Banners de ejemplo, uno de cada tipo (una sola vez y solo si no hay ninguno; se editan o borran en el panel)
+  if (!(await prisma.setting.findUnique({ where: { key: 'bannersSeeded' } }))) {
+    if ((await prisma.banner.count()) === 0) {
+      await prisma.banner.createMany({
+        data: [
+          { placement: 'HERO', title: 'Estrena con toda', subtitle: 'Gorras, camisetas, tenis y gafas para cerrar el año.', ctaLabel: 'Ver lo nuevo', ctaUrl: '/tienda?sort=new', position: 0 },
+          { placement: 'STRIP', title: 'NACIDOS PARA EL ÉXITO', position: 0 },
+          { placement: 'STRIP', title: 'NUEVOS LANZAMIENTOS CADA SEMANA', position: 1 },
+          { placement: 'STRIP', title: 'ENVÍOS A TODO COLOMBIA', position: 2 },
+          { placement: 'PROMO', title: 'Gorras para cerrar el año', subtitle: 'Planas, trucker y bucket. Elige la tuya.', ctaLabel: 'Ver gorras', ctaUrl: '/categoria/gorras', image: '/banners/gorras.svg', position: 0 },
+          { placement: 'PROMO', title: 'Gafas que dan actitud', subtitle: 'Cuadradas, aviador y redondas.', ctaLabel: 'Ver gafas', ctaUrl: '/categoria/gafas', image: '/banners/gafas.svg', position: 1 },
+        ],
+      });
+      log('✔ Banners de ejemplo creados (edítalos en el panel)');
+    }
+    await prisma.setting.create({ data: { key: 'bannersSeeded', value: true } });
+  }
 }
