@@ -81,7 +81,7 @@ function Stage({ data }: { data: OutfitData }) {
         <div className="relative mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-2 px-4 py-3 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-center lg:gap-8">
           <header>
             <p className="label-mono text-mute">Baja para armarlo</p>
-            <h2 className="font-display text-4xl uppercase leading-[0.9] sm:text-5xl lg:mt-2 lg:text-7xl">
+            <h2 className="font-display text-4xl uppercase leading-[1.04] sm:text-5xl lg:mt-2 lg:text-7xl">
               Arma tu
               <br className="hidden lg:block" /> estrén
             </h2>
@@ -138,7 +138,7 @@ function Stage({ data }: { data: OutfitData }) {
             </div>
             <div className="mt-2 flex gap-2 lg:mt-4">
               <motion.button whileTap={{ scale: 0.96 }} onClick={addAll} disabled={landed < SLOTS.length} className="btn-ink flex-1 !py-3">
-                <ShoppingBag size={16} /> {done ? '¡Agregada!' : landed < SLOTS.length ? `Faltan ${SLOTS.length - landed} piezas` : 'Llevar la pinta'}
+                <ShoppingBag size={16} /> {done ? '¡Agregada!' : landed < SLOTS.length ? SLOTS.length - landed === 1 ? 'Falta 1 pieza' : `Faltan ${SLOTS.length - landed} piezas` : 'Llevar la pinta'}
               </motion.button>
               <motion.button whileTap={{ rotate: 180 }} onClick={shuffle} aria-label="Sorpréndeme con otra pinta" title="Sorpréndeme" className="btn-ghost !px-4 !py-3">
                 <Shuffle size={16} />
