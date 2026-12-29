@@ -6,7 +6,9 @@ import useSWR from 'swr';
 import { ArrowLeft, Plus, Trash2, Wand2 } from 'lucide-react';
 import { Card, ImagesField, NumberField, PageHeader, SelectField, TagsField, TextArea, TextField, Toggle, toast, toastError } from '@/components/admin/kit';
 import { Spinner } from '@/components/ui';
-import { api, fetcher } from '@/lib/api';
+import { marginPct } from '@/lib/finance';
+import { money } from '@/lib/format';
+import { api, can, fetcher, useSession } from '@/lib/api';
 
 interface VariantForm {
   id?: string;
@@ -27,6 +29,7 @@ interface Form {
   categoryId: string;
   price: number;
   comparePrice: number | null;
+  cost: number | null;
   tags: string[];
   attrs: { key: string; value: string }[];
   active: boolean;
@@ -36,7 +39,7 @@ interface Form {
   variants: VariantForm[];
 }
 
-const EMPTY: Form = { name: '', slug: '', description: '', brand: '', categoryId: '', price: 0, comparePrice: null, tags: [], attrs: [], active: true, featured: false, collectionIds: [], images: [], variants: [] };
+const EMPTY: Form = { name: '', slug: '', description: '', brand: '', categoryId: '', price: 0, comparePrice: null, cost: null, tags: [], attrs: [], active: true, featured: false, collectionIds: [], images: [], variants: [] };
 
 const COLOR_HEX: Record<string, string> = {
   negro: '#0b0b0c', blanco: '#f4f1ea', gris: '#8d8f93', rojo: '#d62828', azul: '#2f4bff', verde: '#2e7d32', amarillo: '#f4d03f', beige: '#d9c7a7', arena: '#c9b79c',
@@ -47,6 +50,7 @@ export default function ProductFormPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params);
   const isNew = id === 'nuevo';
   const router = useRouter();
+  const seesCost = can(useSession().user, 'finance.manage');
   const [f, setF] = useState<Form>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [sizes, setSizes] = useState<string[]>([]);
@@ -67,6 +71,7 @@ export default function ProductFormPage({ params }: { params: Promise<{ id: stri
       categoryId: product.categoryId ?? '',
       price: product.price,
       comparePrice: product.comparePrice,
+      cost: product.cost ?? null,
       tags: product.tags ?? [],
       attrs: Object.entries((product.attributes ?? {}) as Record<string, string>).map(([key, value]) => ({ key, value })),
       active: product.active,
@@ -111,6 +116,7 @@ export default function ProductFormPage({ params }: { params: Promise<{ id: stri
         categoryId: f.categoryId || null,
         price: f.price,
         comparePrice: f.comparePrice,
+        cost: seesCost ? f.cost : undefined,
         tags: f.tags,
         attributes: Object.fromEntries(f.attrs.filter((a) => a.key.trim() && a.value.trim()).map((a) => [a.key.trim(), a.value.trim()])),
         active: f.active,
@@ -181,6 +187,12 @@ export default function ProductFormPage({ params }: { params: Promise<{ id: stri
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField label="Precio (COP)" value={f.price} onChange={(v) => set('price', v ?? 0)} required />
               <NumberField label="Precio anterior (tachado)" hint="Opcional, para mostrar oferta" value={f.comparePrice} nullable onChange={(v) => set('comparePrice', v)} />
+              {seesCost && <NumberField label="Costo por unidad" hint="Privado, el cliente no lo ve" value={f.cost} nullable min={0} onChange={(v) => set('cost', v)} />}
+              {seesCost && f.cost != null && f.price > 0 && (
+                <p className="self-end rounded-xl bg-lime/40 px-4 py-3 text-sm">
+                  Ganas <b className="font-mono">{money(f.price - f.cost)}</b> por unidad ({marginPct(f.price, f.cost)}%)
+                </p>
+              )}
             </div>
             <p className="mt-3 text-xs text-mute">Las promociones automáticas y cupones se aplican sobre este precio. Cada variante puede tener su propio precio.</p>
           </Card>

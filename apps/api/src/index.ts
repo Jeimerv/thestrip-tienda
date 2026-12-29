@@ -15,6 +15,7 @@ import { adminCatalogRouter } from './routes/admin/catalog';
 import { adminMarketingRouter } from './routes/admin/marketing';
 import { adminOpsRouter } from './routes/admin/ops';
 import { adminSalesRouter } from './routes/admin/sales';
+import { adminFinanceRouter } from './routes/admin/finance';
 import { adminExtrasRouter } from './routes/admin/extras';
 import { authRouter } from './routes/auth';
 import { extrasRouter } from './routes/extras';
@@ -68,6 +69,7 @@ app.use(
   adminMarketingRouter,
   adminOpsRouter,
   adminExtrasRouter,
+  adminFinanceRouter,
   adminWhatsappRouter,
 );
 
