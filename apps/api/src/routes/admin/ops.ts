@@ -6,7 +6,7 @@ import { prisma } from '../../db';
 import { env } from '../../env';
 import { asyncHandler, HttpError } from '../../http';
 import { audit } from '../../lib/audit';
-import { SETTING_DEFAULTS, getSetting, setSetting, type SettingKey } from '../../lib/settings';
+import { getSetting, setSetting, type SettingKey } from '../../lib/settings';
 import { requirePermission } from '../../middleware/auth';
 import { ALL_PERMISSION_KEYS, PERMISSIONS } from '../../permissions';
 import { crudRoutes } from './crud';
@@ -184,13 +184,14 @@ adminOpsRouter.get(
   '/settings',
   settingsGuard,
   asyncHandler(async (_req, res) => {
-    const keys = Object.keys(SETTING_DEFAULTS) as SettingKey[];
+    const keys = Object.keys(settingSchemas) as SettingKey[];
     const entries = await Promise.all(keys.map(async (k) => [k, await getSetting(k)] as const));
     res.json(Object.fromEntries(entries));
   }),
 );
 
-const settingSchemas: Record<SettingKey, z.ZodTypeAny> = {
+// 'finance' se edita en /finance/settings con su propio permiso
+const settingSchemas: Record<Exclude<SettingKey, 'finance'>, z.ZodTypeAny> = {
   store: z.object({
     name: z.string().min(1),
     tagline: z.string(),
@@ -268,8 +269,8 @@ adminOpsRouter.put(
   '/settings/:key',
   settingsGuard,
   asyncHandler(async (req, res) => {
-    const key = String(req.params.key) as SettingKey;
-    if (!(key in SETTING_DEFAULTS)) throw new HttpError(404, 'Configuración desconocida');
+    const key = String(req.params.key) as keyof typeof settingSchemas;
+    if (!(key in settingSchemas)) throw new HttpError(404, 'Configuración desconocida');
     const value = settingSchemas[key].parse(req.body);
     await setSetting(key, value);
     await audit(req, 'editar', 'configuración', key);

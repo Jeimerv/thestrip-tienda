@@ -1,4 +1,7 @@
-export const money = (n: number | null | undefined) => '$' + Math.round(n ?? 0).toLocaleString('es-CO');
+export const money = (n: number | null | undefined) => {
+  const v = Math.round(n ?? 0);
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-CO');
+};
 
 export const dateShort = (d: string | Date) =>
   new Date(d).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });

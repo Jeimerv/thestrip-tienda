@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BadgePercent, Boxes, ClipboardList, FolderTree, Gauge, Image as ImageIcon, KeyRound, LayoutGrid, ListChecks, LogOut, Mail, Megaphone, Menu, Package, ScrollText,
-  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X, Disc3, Undo2, MessageCircle,
+  Settings, SlidersHorizontal, Store, Tag, Truck, Users, X, Disc3, Undo2, MessageCircle, Coins, Receipt, Target, TrendingUp,
 } from 'lucide-react';
 import { api, can, useSession } from '@/lib/api';
 import { Logo, Spinner } from '../ui';
@@ -28,6 +28,15 @@ const NAV: { group: string; items: { href: string; label: string; icon: any; per
       { href: '/admin/orders', label: 'Pedidos', icon: ClipboardList, perms: ['orders.view'] },
       { href: '/admin/returns', label: 'Devoluciones', icon: Undo2, perms: ['orders.view'] },
       { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle, perms: ['support.manage'] },
+    ],
+  },
+  {
+    group: 'Finanzas',
+    items: [
+      { href: '/admin/profit', label: 'Ganancias', icon: TrendingUp, perms: ['finance.manage'] },
+      { href: '/admin/goal', label: 'Meta y simulador', icon: Target, perms: ['finance.manage'] },
+      { href: '/admin/costs', label: 'Costos', icon: Coins, perms: ['finance.manage'] },
+      { href: '/admin/expenses', label: 'Gastos', icon: Receipt, perms: ['finance.manage'] },
     ],
   },
   {

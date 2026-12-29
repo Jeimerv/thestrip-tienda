@@ -26,6 +26,7 @@ Una tienda necesita transacciones (descontar stock y crear el pedido a la vez), 
 | Sección | Qué hace |
 |---|---|
 | Resumen | Ventas, pedidos, ticket promedio, gráfico diario, más vendidos, stock bajo |
+| Ganancias · Meta y simulador · Costos · Gastos | Ganancia real por periodo y por prenda, cuánto vender para una meta, simulación de precios y descuentos (permiso `finance.manage`; los costos nunca salen en la tienda) |
 | Productos | Crear/editar, imágenes (subida a Cloudinary o URL), variantes talla/color, precios, etiquetas, atributos, acciones en lote |
 | Categorías · Colecciones · Filtros | Colecciones manuales o automáticas por etiqueta; filtros propios (Material, Corte…) |
 | Inventario | Stock por variante, ajustes (sumar/fijar), historial completo, alertas de stock bajo |

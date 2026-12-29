@@ -80,6 +80,8 @@ model Product {
   price        Int
   // Precio "antes" para mostrar oferta (price < comparePrice)
   comparePrice Int?
+  // Lo que le cuesta a la tienda cada unidad. Oculto por defecto (ver src/db.ts)
+  cost         Int?
   tags         String[]
   // Atributos libres para filtros configurables: { "Material": "Algodón", "Fit": "Oversize" }
   attributes   Json?
@@ -280,6 +282,8 @@ model OrderItem {
   color     String?
   image     String?
   unitPrice Int
+  // Costo de la prenda al momento de la venta. Oculto por defecto (ver src/db.ts)
+  unitCost  Int?
   qty       Int
 }
 
@@ -295,6 +299,24 @@ model Payment {
   createdAt   DateTime      @default(now())
 
   @@index([orderId])
+}
+
+// ───────────── Gastos ─────────────
+
+// Gastos de operación. El costo de la mercancía NO va aquí: sale de Product.cost
+model Expense {
+  id        String    @id @default(cuid())
+  name      String
+  category  String
+  amount    Int
+  date      DateTime  @db.Date
+  // true = se repite cada mes el mismo día, hasta endsAt (si se define)
+  monthly   Boolean   @default(false)
+  endsAt    DateTime? @db.Date
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  @@index([date])
 }
 
 // ───────────── Contenido y configuración ─────────────

@@ -2,6 +2,7 @@
 
 export const PERMISSIONS: Record<string, { label: string; group: string }> = {
   'dashboard.view': { label: 'Ver resumen y estadísticas', group: 'General' },
+  'finance.manage': { label: 'Ver ganancias y gestionar costos, gastos y metas', group: 'General' },
   'products.manage': { label: 'Crear y editar productos', group: 'Catálogo' },
   'categories.manage': { label: 'Gestionar categorías', group: 'Catálogo' },
   'collections.manage': { label: 'Gestionar colecciones', group: 'Catálogo' },

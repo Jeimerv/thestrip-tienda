@@ -10,7 +10,7 @@ type Opt = { value: string; label: string };
 export interface FieldDef {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'select' | 'toggle' | 'tags' | 'image' | 'datetime' | 'products';
+  type: 'text' | 'textarea' | 'number' | 'select' | 'toggle' | 'tags' | 'image' | 'datetime' | 'date' | 'products';
   options?: Opt[] | { from: string; value?: string; label?: string };
   placeholder?: string;
   hint?: string;
@@ -63,6 +63,7 @@ export function CrudPage<T extends { id: string }>({ title, subtitle, intro, end
         if (f.show && !f.show(editing)) continue;
         let v = editing[f.key];
         if (f.type === 'datetime') v = v ? new Date(v).toISOString() : null;
+        if (f.type === 'date') v = v ? String(v).slice(0, 10) : null;
         if (f.upper && typeof v === 'string') v = v.toUpperCase();
         payload[f.key] = v;
       }
@@ -135,6 +136,8 @@ export function CrudPage<T extends { id: string }>({ title, subtitle, intro, end
                   return <NumberField key={f.key} label={f.label} hint={f.hint} className={span} value={v} onChange={(x) => set(f.key, x)} nullable={f.nullable} placeholder={f.placeholder} />;
                 case 'datetime':
                   return <TextField key={f.key} label={f.label} hint={f.hint} className={span} type="datetime-local" value={v ? toDateInput(v) : ''} onChange={(x) => set(f.key, x || null)} />;
+                case 'date':
+                  return <TextField key={f.key} label={f.label} hint={f.hint} className={span} type="date" value={v ? String(v).slice(0, 10) : ''} onChange={(x) => set(f.key, x || null)} required={f.required} />;
                 case 'toggle':
                   return <Toggle key={f.key} label={f.label} hint={f.hint} className={span} checked={!!v} onChange={(x) => set(f.key, x)} />;
                 case 'tags':

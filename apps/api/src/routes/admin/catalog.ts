@@ -1,11 +1,12 @@
 import crypto from 'crypto';
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db';
 import { asyncHandler, HttpError, slugify } from '../../http';
 import { audit } from '../../lib/audit';
 import { requirePermission } from '../../middleware/auth';
+import { hasPermission } from '../../permissions';
 import { crudRoutes } from './crud';
 
 export const adminCatalogRouter = Router();
@@ -155,6 +156,8 @@ const productSchema = z.object({
   categoryId: nullableStr,
   price: z.coerce.number().int().min(0),
   comparePrice: intNullable,
+  // undefined = no tocar
+  cost: z.coerce.number().int().min(0).nullish(),
   tags: z.array(z.string().trim().toLowerCase().min(1)).default([]),
   attributes: z.record(z.string(), z.string()).default({}),
   active: z.boolean().default(true),
@@ -172,6 +175,8 @@ const productInclude = {
 } satisfies Prisma.ProductInclude;
 
 const productGuard = requirePermission('products.manage', 'inventory.manage');
+
+const canSeeCost = (req: Request) => hasPermission(req.user!.permissions, 'finance.manage');
 
 function makeSku(slug: string, size?: string | null, color?: string | null) {
   const part = (s?: string | null) => (s ? slugify(s).toUpperCase().slice(0, 6) : '');
@@ -216,7 +221,7 @@ adminCatalogRouter.get(
   '/products/:id',
   productGuard,
   asyncHandler(async (req, res) => {
-    const p = await prisma.product.findUnique({ where: { id: String(req.params.id) }, include: productInclude });
+    const p = await prisma.product.findUnique({ where: { id: String(req.params.id) }, include: productInclude, omit: { cost: !canSeeCost(req) } });
     if (!p) throw new HttpError(404, 'Producto no encontrado');
     res.json(p);
   }),
@@ -238,6 +243,7 @@ adminCatalogRouter.post(
           categoryId: d.categoryId,
           price: d.price,
           comparePrice: d.comparePrice,
+          cost: canSeeCost(req) ? d.cost : undefined,
           tags: d.tags,
           attributes: d.attributes,
           active: d.active,
@@ -293,6 +299,7 @@ adminCatalogRouter.put(
           categoryId: d.categoryId,
           price: d.price,
           comparePrice: d.comparePrice,
+          cost: canSeeCost(req) ? d.cost : undefined,
           tags: d.tags,
           attributes: d.attributes,
           active: d.active,

@@ -152,6 +152,10 @@ shopRouter.post(
           if (r.count === 0) throw new HttpError(400, 'El cupón ya alcanzó su límite de usos');
         }
 
+        // El costo se congela en el pedido: si luego cambia, la ganancia de esta venta no se altera
+        const costs = new Map(
+          (await tx.product.findMany({ where: { id: { in: quote.lines.map((l) => l.productId) } }, select: { id: true, cost: true } })).map((p) => [p.id, p.cost]),
+        );
         const order = await tx.order.create({
           data: {
             userId: req.user?.id,
@@ -182,6 +186,7 @@ shopRouter.post(
                 color: l.color,
                 image: l.image,
                 unitPrice: l.unitPrice,
+                unitCost: costs.get(l.productId) ?? null,
                 qty: l.qty,
               })),
             },
