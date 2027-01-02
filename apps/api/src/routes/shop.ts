@@ -67,8 +67,8 @@ const orderSchema = z
     message: 'Completa la dirección de entrega',
     path: ['shipping'],
   })
-  .refine((d) => d.paymentMethod !== 'ADDI' || (d.customer.docNumber && d.customer.docType), {
-    message: 'Addi necesita tu tipo y número de documento',
+  .refine((d) => d.paymentMethod !== 'ADDI' || (d.customer.docNumber && d.customer.docType === 'CC'), {
+    message: 'Addi solo está disponible con cédula de ciudadanía (CC)',
     path: ['customer'],
   });
 

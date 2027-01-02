@@ -53,28 +53,38 @@ paymentsRouter.post(
   }),
 );
 
-// Callback de Addi (la URL incluye un token secreto)
+const sameSecret = (a: string, b: string) => {
+  const hash = (v: string) => crypto.createHash('sha256').update(v).digest();
+  return crypto.timingSafeEqual(hash(a), hash(b));
+};
+
+// Callback de Addi (Basic Auth con las credenciales de notificación del portal de aliados)
 paymentsRouter.post(
   '/addi/callback',
   asyncHandler(async (req, res) => {
-    const token = String(req.query.token ?? '');
-    const expected = env.ADDI_CALLBACK_TOKEN ?? '';
-    const a = Buffer.from(token);
-    const b = Buffer.from(expected);
-    if (!expected || a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new HttpError(401, 'No autorizado');
+    const { ADDI_CALLBACK_USER: user, ADDI_CALLBACK_PASSWORD: password } = env;
+    const expected = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
+    if (!user || !password || !sameSecret(req.headers.authorization ?? '', expected)) throw new HttpError(401, 'No autorizado');
 
-    const { orderId, status, applicationId } = z
-      .object({ orderId: z.union([z.string(), z.number()]), status: z.string(), applicationId: z.string().optional() })
+    const { orderId, status, applicationId, approvedAmount } = z
+      .object({
+        orderId: z.union([z.string(), z.number()]),
+        status: z.string(),
+        applicationId: z.string().optional(),
+        approvedAmount: z.coerce.number().optional(),
+      })
       .passthrough()
       .parse(req.body);
     const order = await prisma.order.findUnique({ where: { paymentRef: String(orderId) } });
     if (order) {
-      await applyOrderStatusFromAddi(order.id, order.total, status, applicationId, req.body);
+      const paymentStatus = mapAddiStatus(status);
+      if (paymentStatus === 'APPROVED' && approvedAmount !== order.total) {
+        console.error(`Addi: monto no coincide en pedido #${order.number}`, approvedAmount, order.total);
+        throw new HttpError(400, 'El monto aprobado no coincide con el pedido');
+      }
+      await applyPaymentResult(order.id, 'ADDI', paymentStatus, { providerRef: applicationId, amount: order.total, raw: req.body });
     }
-    res.json({ ok: true });
+    // Addi exige recibir de vuelta el mismo JSON que envió
+    res.json(req.body);
   }),
 );
-
-async function applyOrderStatusFromAddi(orderId: string, total: number, status: string, applicationId: string | undefined, raw: unknown) {
-  await applyPaymentResult(orderId, 'ADDI', mapAddiStatus(status), { providerRef: applicationId, amount: total, raw: raw as object });
-}

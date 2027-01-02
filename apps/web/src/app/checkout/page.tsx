@@ -59,6 +59,11 @@ export default function CheckoutPage() {
     if (options.length && !options.some((o) => o.id === pay)) setPay(options[0].id);
   }, [options, pay]);
 
+  // Addi solo admite cédula de ciudadanía
+  useEffect(() => {
+    if (pay === 'ADDI') setF((prev) => (prev.docType === 'CC' ? prev : { ...prev, docType: 'CC' }));
+  }, [pay]);
+
   const cities = useMemo(() => [...new Set((zones ?? []).filter((z) => z.city && z.department === addr.department).map((z) => z.city!))], [zones, addr.department]);
 
   async function submit(e: React.FormEvent) {
@@ -112,7 +117,7 @@ export default function CheckoutPage() {
             <div className="grid grid-cols-[110px_1fr] gap-2">
               <label className="block">
                 <span className="label-mono mb-1.5 block text-mute">Tipo</span>
-                <select value={f.docType} onChange={set('docType')} className="field"><option>CC</option><option>CE</option><option>NIT</option><option>PASAPORTE</option></select>
+                <select value={f.docType} onChange={set('docType')} className="field"><option>CC</option>{pay !== 'ADDI' && <><option>CE</option><option>NIT</option><option>PASAPORTE</option></>}</select>
               </label>
               <Input label={pay === 'ADDI' ? 'Documento (requerido)' : 'Documento (opcional)'} value={f.docNumber} onChange={set('docNumber')} required={pay === 'ADDI'} inputMode="numeric" />
             </div>

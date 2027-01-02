@@ -38,7 +38,8 @@ const schema = z.object({
   ADDI_CLIENT_ID: opt,
   ADDI_CLIENT_SECRET: opt,
   ADDI_ENV: z.enum(['staging', 'production']).default('staging'),
-  ADDI_CALLBACK_TOKEN: opt,
+  ADDI_CALLBACK_USER: opt,
+  ADDI_CALLBACK_PASSWORD: opt,
 
   // Correos transaccionales y campañas (Resend)
   RESEND_API_KEY: opt,

@@ -21,12 +21,10 @@ const ADDI_URLS = {
 
 const urls = () => ADDI_URLS[env.ADDI_ENV];
 
-export const addiEnabled = () => !!(env.ADDI_CLIENT_ID && env.ADDI_CLIENT_SECRET && env.ADDI_CALLBACK_TOKEN);
+export const addiEnabled = () => !!(env.ADDI_CLIENT_ID && env.ADDI_CLIENT_SECRET && env.ADDI_CALLBACK_USER && env.ADDI_CALLBACK_PASSWORD);
 
-let cachedToken: { value: string; exp: number } | null = null;
-
+// Addi recomienda un token nuevo en cada intento de transacción
 async function getToken(): Promise<string> {
-  if (cachedToken && cachedToken.exp > Date.now() + 60_000) return cachedToken.value;
   const res = await fetch(urls().auth, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -38,8 +36,7 @@ async function getToken(): Promise<string> {
     }),
   });
   if (!res.ok) throw new HttpError(502, 'No se pudo autenticar con Addi');
-  const json = (await res.json()) as { access_token: string; expires_in?: number };
-  cachedToken = { value: json.access_token, exp: Date.now() + (json.expires_in ?? 3600) * 1000 };
+  const json = (await res.json()) as { access_token: string };
   return json.access_token;
 }
 
@@ -64,6 +61,7 @@ interface AddiOrder {
 /** Crea la solicitud de crédito y devuelve la URL a la que se redirige al cliente. */
 export async function createAddiApplication(order: AddiOrder): Promise<string> {
   if (!addiEnabled()) throw new HttpError(503, 'Addi no está configurado');
+  if (order.docType !== 'CC') throw new HttpError(400, 'Addi solo está disponible con cédula de ciudadanía');
   const token = await getToken();
   const [firstName, ...rest] = order.name.trim().split(/\s+/);
   const address = { lineOne: order.shipAddress ?? 'Retiro en tienda', city: order.shipCity ?? 'Colombia', country: 'CO' };
@@ -85,7 +83,7 @@ export async function createAddiApplication(order: AddiOrder): Promise<string> {
       pictureUrl: i.image ?? undefined,
     })),
     client: {
-      idType: order.docType ?? 'CC',
+      idType: order.docType,
       idNumber: order.docNumber ?? '',
       firstName,
       lastName: rest.join(' ') || firstName,
@@ -97,7 +95,7 @@ export async function createAddiApplication(order: AddiOrder): Promise<string> {
     shippingAddress: { ...address, firstName, lastName: rest.join(' ') || firstName },
     billingAddress: address,
     allyUrlRedirection: {
-      callbackUrl: `${env.API_URL}/api/payments/addi/callback?token=${encodeURIComponent(env.ADDI_CALLBACK_TOKEN!)}`,
+      callbackUrl: `${env.API_URL}/api/payments/addi/callback`,
       redirectionUrl: `${primaryWebUrl}/pago/resultado?pedido=${order.publicId}`,
     },
   };

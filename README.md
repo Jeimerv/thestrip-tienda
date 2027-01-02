@@ -85,7 +85,7 @@ El navegador solo habla con `tu-tienda.vercel.app/api/…`; Vercel lo reenvía a
 ### 3) Pagos
 **Wompi** (tarjetas, PSE, Nequi, Bancolombia): en `comercios.wompi.co` → Desarrolladores copia llave pública, secreto de integridad y secreto de eventos. En *URL de eventos* pon `https://TU-API.onrender.com/api/payments/wompi/webhook`. Empieza con `WOMPI_ENV=sandbox` y llaves de pruebas; pasa a `production` con las llaves reales.
 
-**Addi**: pide credenciales de aliado (client id/secret). Empieza en `ADDI_ENV=staging`. Ajusta en *Configuración → Pagos* el monto mínimo/máximo vigente.
+**Addi**: pide credenciales de aliado (client id/secret) y genera en el portal las credenciales de notificación (`ADDI_CALLBACK_USER` y `ADDI_CALLBACK_PASSWORD`). Empieza en `ADDI_ENV=staging`. Ajusta en *Configuración → Pagos* el monto mínimo/máximo vigente.
 
 **Contra entrega y transferencia**: se activan o desactivan en *Configuración → Pagos*; la transferencia muestra tus datos bancarios al cliente.
 
